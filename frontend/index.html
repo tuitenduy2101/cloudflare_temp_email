@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Temp Mail</title>
+  <title>Temp Mail - Email Ảo Miễn Phí</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M7 10.5A2.5 2.5 0 0 1 9.5 8h13A2.5 2.5 0 0 1 25 10.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 7 21.5v-11Zm2.2.3L16 15.8l6.8-5a.5.5 0 0 0-.3-.8h-13a.5.5 0 0 0-.3.8Z' fill='white'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -755,22 +755,84 @@
 
     function stripHtml(html = '') {
       const tmp = document.createElement('div');
-      tmp.innerHTML = html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ');
-      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      tmp.innerHTML = html
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<\/?(?:p|div|br|tr|td|th|li|h[1-6]|section|header|footer)[^>]*>/gi, '\n');
+      return (tmp.textContent || tmp.innerText || '')
+        .replace(/[ \t\r]+/g, ' ')
+        .replace(/\n[ \t]*/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
     }
 
     function extractOtp(subject = '', text = '') {
-      const combined = `${subject}\n${text}`;
-      const kwPattern = /(?:mã(?:\s+xác\s+(?:minh|nhận|thực)|(?:\s+otp)?|\s+code)?|otp|verification\s*code|verify\s*code|security\s*code|passcode|pin|code|mật\s*khẩu\s*một\s*lần|xác\s*nhận)[^\d]{0,30}\b(\d{4,8}|\d{3}[-\s]\d{3})\b/i;
-      const m1 = combined.match(kwPattern);
-      if (m1 && m1[1]) {
-        const clean = m1[1].replace(/[-\s]/g, '');
-        if (!/^20[2-3]\d$/.test(clean)) return clean;
+      // 1. Strip URLs, email addresses, and hex color codes
+      const cleanSource = (s = '') => s
+        .replace(/https?:\/\/\S+/gi, ' ')
+        .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, ' ')
+        .replace(/#[0-9a-f]{3,8}\b/gi, ' ');
+
+      const subClean = cleanSource(subject);
+      let bodyClean = cleanSource(text);
+
+      // 2. Cut off automated email footers (company address, ZIP code, legal links)
+      const footerRe = /(?:^|\n|\s)(?:đây là email tự động|this is an automated|please do not reply|vui lòng không trả lời|chính sách bảo mật\s*\||điều khoản\s+shopee|privacy policy\s*\||unsubscribe|copyright\s*©|©\s*20\d{2})/i;
+      const footerMatch = bodyClean.match(footerRe);
+      if (footerMatch && footerMatch.index > 20) {
+        bodyClean = bodyClean.slice(0, footerMatch.index);
       }
-      const mSub = subject.match(/\b(\d{6})\b/);
-      if (mSub) return mSub[1];
-      const mBody = text.match(/(?:^|[\s:(\[])(\d{6})(?:$|[\s.)\],.!])/);
-      if (mBody) return mBody[1];
+
+      const combined = `${subClean}\n${bodyClean}`;
+
+      // 3. Reject candidates on lines with addresses, postal/ZIP codes, prices, phone/order/tax numbers
+      const badContextRe = /(?:hồ chí minh|ho chi minh|tp\.?\s*hcm|hà nội|ha noi|đà nẵng|da nang|vietnam|việt nam|singapore|quận\s*\d*|phường|đường|tầng|saigon|sài gòn|street|road|ave(?:nue)?|building|tower|centre|center|postal|zip\s*code|địa chỉ|address|vnđ|vnd|usd|₫|\$|€|giá|tổng\s*(?:tiền|thanh toán)|số dư|đơn hàng|vận đơn|mã số thuế|mst|gpkd|order\s*#?|invoice|hotline|tel|fax|điện thoại|phone)/i;
+
+      const isValidCandidate = (rawCode, fullStr, matchIdx, matchLen) => {
+        const clean = rawCode.replace(/[-\s]/g, '');
+        if (clean.length < 4 || clean.length > 8) return false;
+        if (/^(?:19|20)\d{2}$/.test(clean)) return false;
+        // Check context only on the same line to avoid false rejection from neighboring paragraphs
+        const lineStart = fullStr.lastIndexOf('\n', matchIdx - 1) + 1;
+        const nextNl = fullStr.indexOf('\n', matchIdx + matchLen);
+        const lineEnd = nextNl === -1 ? fullStr.length : nextNl;
+        const around = fullStr.slice(Math.max(lineStart, matchIdx - 50), Math.min(lineEnd, matchIdx + matchLen + 40));
+        if (badContextRe.test(around)) return false;
+        return true;
+      };
+
+      // Priority 1: Strong OTP keyword followed closely by code (within 40 non-digit chars)
+      const p1 = /(?:mã\s*(?:otp|xác\s*(?:minh|nhận|thực)|bảo\s*mật|kích\s*hoạt|đăng\s*nhập|truy\s*cập|code|pin)|mật\s*khẩu\s*một\s*lần|nhập\s*mã(?:\s*số)?|verification\s*code|verify\s*code|security\s*code|login\s*code|confirmation\s*code|auth(?:entication)?\s*code|one[-\s]?time\s*(?:password|passcode|code)|passcode|\botp\b|your\s*code(?:\s*is)?|pin\s*code|\bcode\s*(?:is|:))[^\d]{0,40}\b(\d{4,8}|\d{3}[-\s]\d{3})\b/gi;
+      for (const m of combined.matchAll(p1)) {
+        const code = m[1];
+        const codeOffset = m.index + m[0].lastIndexOf(code);
+        if (isValidCandidate(code, combined, codeOffset, code.length)) {
+          return code.replace(/[-\s]/g, '');
+        }
+      }
+
+      // Priority 2: Code followed closely by OTP phrase (e.g. "031626 là mã xác minh của bạn")
+      const p2 = /\b(\d{4,8}|\d{3}[-\s]\d{3})\b[^\n]{0,28}(?:là\s*mã(?:\s*otp|\s*xác\s*(?:minh|nhận|thực)|\s*bảo\s*mật|\s*đăng\s*nhập)?|is\s*your\s*(?:verification|security|login|confirmation|one[-\s]?time|otp)?\s*(?:code|otp|passcode))/gi;
+      for (const m of combined.matchAll(p2)) {
+        const code = m[1];
+        if (isValidCandidate(code, combined, m.index, code.length)) {
+          return code.replace(/[-\s]/g, '');
+        }
+      }
+
+      // Priority 3: Standalone 6-digit code ONLY when the email clearly mentions OTP / mã xác minh
+      const otpIntentRe = /(?:mã\s*(?:otp|xác\s*(?:minh|nhận|thực)|bảo\s*mật|kích\s*hoạt|đăng\s*nhập|truy\s*cập|code|pin)|mật\s*khẩu\s*một\s*lần|nhập\s*mã(?:\s*số)?|verification\s*code|verify\s*code|security\s*code|login\s*code|confirmation\s*code|auth(?:entication)?\s*code|one[-\s]?time\s*(?:password|passcode|code)|passcode|\botp\b|your\s*code(?:\s*is)?|pin\s*code)/i;
+      if (otpIntentRe.test(combined)) {
+        const p3 = /(?:^|[\s:(\[])(\d{6})(?:$|[\s.)\],.!])/gm;
+        for (const m of combined.matchAll(p3)) {
+          const code = m[1];
+          const codeOffset = m.index + m[0].indexOf(code);
+          if (isValidCandidate(code, combined, codeOffset, code.length)) {
+            return code;
+          }
+        }
+      }
+
       return null;
     }
 
