@@ -35,12 +35,12 @@
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
-    @keyframes pulse-ring {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      70% { transform: scale(1.25); opacity: 0; }
-      100% { transform: scale(1.25); opacity: 0; }
+    .hero-glow {
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(16, 185, 129, 0.10), transparent 36%),
+        radial-gradient(circle at 8% 92%, rgba(20, 184, 166, 0.08), transparent 36%);
     }
-    .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    .modal-card { contain: layout style paint; }
     @keyframes slideIn {
       from { opacity: 0; transform: translateY(-10px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -54,7 +54,7 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Brand -->
       <a href="#" onclick="switchMainTab('inbox'); return false;" class="flex items-center gap-2.5 group shrink-0">
@@ -109,16 +109,10 @@
     <div id="view-inbox" class="space-y-6">
 
       <!-- Hero Email Box -->
-      <section class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 sm:p-8">
-        <div class="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
+      <section class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hero-glow shadow-sm p-5 sm:p-8">
         <div class="relative max-w-3xl mx-auto text-center">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 mb-3">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
+            <span class="inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             Nhận email tức thì • Lưu trữ vĩnh viễn • Tự động tách OTP
           </div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
@@ -131,9 +125,11 @@
               <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
               </svg>
-              <input id="current-email-input" type="text" readonly value="Đang khởi tạo..."
-                onclick="copyCurrentEmail()"
-                class="w-full bg-transparent text-base sm:text-lg font-mono font-semibold text-slate-900 dark:text-emerald-300 focus:outline-none cursor-pointer truncate select-all" />
+              <input id="current-email-input" type="text" readonly tabindex="-1" value="Đang khởi tạo..."
+                onclick="copyCurrentEmail(); this.blur();"
+                onfocus="this.blur()"
+                style="caret-color: transparent;"
+                class="w-full bg-transparent text-base sm:text-lg font-mono font-semibold text-slate-900 dark:text-emerald-300 focus:outline-none cursor-pointer truncate select-none caret-transparent" />
             </div>
             <button id="btn-copy-email" onclick="copyCurrentEmail()"
               class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-600/20 shrink-0">
@@ -219,7 +215,7 @@
               <span id="mail-count-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">0</span>
             </div>
             <div class="relative w-40 sm:w-44">
-              <input id="inbox-search" type="text" placeholder="Tìm thư..." oninput="renderMailList()"
+              <input id="inbox-search" type="text" placeholder="Tìm thư..." spellcheck="false" autocomplete="off" oninput="debouncedRenderMailList()"
                 class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500" />
               <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
@@ -228,6 +224,7 @@
           <div id="mail-list-container" class="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[600px] min-h-[380px] overflow-y-auto custom-scroll">
             <!-- Populated by JS -->
           </div>
+          <div id="inbox-pagination" class="hidden px-3.5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
         <!-- Right: Email Reader -->
@@ -338,17 +335,18 @@
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <input id="admin-search" type="text" placeholder="Lọc theo email / từ khóa..." onkeydown="if(event.key==='Enter') loadAdminData()"
+            <input id="admin-search" type="text" placeholder="Lọc theo email / từ khóa..." spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter') loadAdminData(true)"
               class="px-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500 w-44 sm:w-60" />
-            <button onclick="loadAdminData()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Tìm</button>
+            <button onclick="loadAdminData(true)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Tìm</button>
             <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium">Đăng xuất</button>
           </div>
         </div>
 
         <!-- Admin All Mails -->
         <div id="admin-mails-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
             <div id="admin-mail-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[600px] overflow-y-auto custom-scroll"></div>
+            <div id="admin-mails-pagination" class="px-3.5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
           </div>
           <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden min-h-[420px] p-4 sm:p-5">
             <div id="admin-reader-empty" class="py-20 text-center text-sm text-slate-400">Chọn một email bên trái để xem nội dung.</div>
@@ -371,18 +369,21 @@
         </div>
 
         <!-- Admin Addresses Table -->
-        <div id="admin-addresses-section" class="hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
-              <tr>
-                <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Địa chỉ Email</th>
-                <th class="px-4 py-3">Ngày tạo</th>
-                <th class="px-4 py-3 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="admin-address-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-          </table>
+        <div id="admin-addresses-section" class="hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs uppercase bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">ID</th>
+                  <th class="px-4 py-3">Địa chỉ Email</th>
+                  <th class="px-4 py-3">Ngày tạo</th>
+                  <th class="px-4 py-3 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-address-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+          <div id="admin-addresses-pagination" class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
         <!-- Admin User Registration Settings -->
@@ -434,8 +435,8 @@
   </footer>
 
   <!-- ==================== MODAL: LOGIN / REGISTER ==================== -->
-  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="modal-card w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs">
           <button id="auth-tab-login" onclick="setAuthTab('login')" class="px-4 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">Đăng nhập</button>
@@ -452,17 +453,17 @@
       <form onsubmit="submitAuthForm(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Email đăng nhập</label>
-          <input id="auth-email-input" type="email" required placeholder="vd: duy@gmail.com"
+          <input id="auth-email-input" type="email" required spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="username" placeholder="vd: duy@gmail.com"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Mật khẩu</label>
-          <input id="auth-pass-input" type="password" required minlength="6" placeholder="Tối thiểu 6 ký tự..."
+          <input id="auth-pass-input" type="password" required minlength="6" spellcheck="false" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
         </div>
         <div id="auth-confirm-wrap" class="hidden">
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nhập lại mật khẩu</label>
-          <input id="auth-pass2-input" type="password" placeholder="Nhập lại mật khẩu..."
+          <input id="auth-pass2-input" type="password" spellcheck="false" autocomplete="new-password" placeholder="Nhập lại mật khẩu..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
         </div>
 
@@ -476,8 +477,8 @@
   </div>
 
   <!-- ==================== MODAL: USER ACCOUNT ==================== -->
-  <div id="modal-account" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[85vh] flex flex-col">
+  <div id="modal-account" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="modal-card w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-lg text-slate-900 dark:text-white">Tài khoản của tôi</h3>
@@ -507,8 +508,8 @@
   </div>
 
   <!-- ==================== MODAL: CUSTOM ADDRESS ==================== -->
-  <div id="modal-custom" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+  <div id="modal-custom" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="modal-card w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-bold text-lg text-slate-900 dark:text-white">Tạo địa chỉ tùy chỉnh</h3>
         <button onclick="closeModal('modal-custom')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
@@ -517,7 +518,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tên email mong muốn</label>
           <div class="flex items-center rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus-within:border-emerald-500">
-            <input id="custom-name-input" type="text" required pattern="[a-zA-Z0-9._-]+" placeholder="vd: duy2026"
+            <input id="custom-name-input" type="text" required pattern="[a-zA-Z0-9._-]+" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="vd: duy2026"
               class="flex-1 px-3.5 py-2.5 bg-transparent text-sm font-mono focus:outline-none min-w-0" />
             <span class="text-slate-400 font-mono text-sm px-1">@</span>
             <select id="custom-domain-select" class="px-2.5 py-2.5 bg-slate-100 dark:bg-slate-800 text-sm font-mono focus:outline-none border-l border-slate-200 dark:border-slate-700">
@@ -534,8 +535,8 @@
   </div>
 
   <!-- ==================== MODAL: JWT TOKEN / RESTORE ==================== -->
-  <div id="modal-token" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+  <div id="modal-token" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="modal-card w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-lg text-slate-900 dark:text-white">Mã khôi phục hòm thư (JWT)</h3>
         <button onclick="closeModal('modal-token')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
@@ -550,13 +551,11 @@
       <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Đăng nhập lại hòm thư cũ bằng mã JWT</label>
         <div class="flex gap-2">
-          <input id="import-jwt-input" type="text" placeholder="Dán mã JWT (eyJ...) vào đây" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          <input id="import-jwt-input" type="text" spellcheck="false" autocomplete="off" placeholder="Dán mã JWT (eyJ...) vào đây" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500" />
           <button onclick="importJwtToken()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shrink-0">Mở hộp thư</button>
         </div>
       </div>
     </div>
-  </div>
-
   </div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -644,6 +643,9 @@
       mailboxes: [], // Local: [{ address, jwt, createdAt }]
       active: null,  // { address, jwt }
       mails: [],
+      inboxPage: 1,
+      inboxPageSize: 20,
+      inboxTotal: 0,
       selectedMailId: null,
       readerMode: 'html',
       autoRefresh: true,
@@ -659,8 +661,14 @@
       adminPassword: sessionStorage.getItem('tm_vn_admin_pass') || '',
       adminSubTab: 'mails',
       adminMails: [],
+      adminMailPage: 1,
+      adminMailPageSize: 50,
+      adminMailTotal: 0,
       adminSelectedMailId: null,
       adminAddresses: [],
+      adminAddrPage: 1,
+      adminAddrPageSize: 50,
+      adminAddrTotal: 0,
       adminUserSettingsRaw: null,
     };
 
@@ -870,6 +878,8 @@
         state.active = entry;
       }
       state.mails = [];
+      state.inboxPage = 1;
+      state.inboxTotal = 0;
       state.selectedMailId = null;
       state.knownMailIds = new Set();
       saveMailboxes();
@@ -1334,6 +1344,84 @@
       }
     }
 
+    // ---------------- Pagination Helper (1 2 3 4 ...) ----------------
+    function buildPageNumbers(current, totalPages) {
+      if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+      }
+      const pages = [1];
+      let start = Math.max(2, current - 1);
+      let end = Math.min(totalPages - 1, current + 1);
+      if (current <= 3) {
+        start = 2;
+        end = 4;
+      } else if (current >= totalPages - 2) {
+        start = totalPages - 3;
+        end = totalPages - 1;
+      }
+      if (start > 2) pages.push('...');
+      for (let p = start; p <= end; p++) pages.push(p);
+      if (end < totalPages - 1) pages.push('...');
+      pages.push(totalPages);
+      return pages;
+    }
+
+    function renderPaginationBar(containerId, { page, pageSize, total, onPageFn, onSizeFn, hideIfSingle = false }) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const safeTotal = Math.max(0, Number(total) || 0);
+      const totalPages = Math.max(1, Math.ceil(safeTotal / pageSize));
+      const curPage = Math.min(Math.max(1, page), totalPages);
+
+      if (hideIfSingle && totalPages <= 1) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        el.innerHTML = '';
+        return;
+      }
+
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+
+      const startIdx = safeTotal === 0 ? 0 : (curPage - 1) * pageSize + 1;
+      const endIdx = Math.min(curPage * pageSize, safeTotal);
+      const items = buildPageNumbers(curPage, totalPages);
+
+      const pageButtons = items.map(item => {
+        if (item === '...') {
+          return `<span class="px-1.5 py-1 text-slate-400 select-none">...</span>`;
+        }
+        const active = item === curPage
+          ? 'bg-emerald-600 text-white font-bold shadow-sm'
+          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400';
+        return `<button onclick="${onPageFn}(${item})" class="min-w-[28px] h-7 px-2 rounded-lg text-xs transition-colors ${active}">${item}</button>`;
+      }).join('');
+
+      const prevDisabled = curPage <= 1;
+      const nextDisabled = curPage >= totalPages;
+      const navBtnCls = (disabled) => disabled
+        ? 'min-w-[28px] h-7 px-2 rounded-lg text-xs border border-slate-200 dark:border-slate-800 text-slate-300 dark:text-slate-600 cursor-not-allowed'
+        : 'min-w-[28px] h-7 px-2 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors';
+
+      const sizeSelector = onSizeFn
+        ? `<select onchange="${onSizeFn}(Number(this.value))" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 focus:outline-none focus:border-emerald-500">
+             ${[20, 50, 100].map(sz => `<option value="${sz}" ${sz === pageSize ? 'selected' : ''}>${sz} / trang</option>`).join('')}
+           </select>`
+        : '';
+
+      el.innerHTML = `
+        <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span>${safeTotal === 0 ? '0 mục' : `${startIdx}–${endIdx} / ${safeTotal}`}</span>
+          ${sizeSelector}
+        </div>
+        <div class="flex items-center gap-1 flex-wrap">
+          <button ${prevDisabled ? 'disabled' : `onclick="${onPageFn}(${curPage - 1})"`} class="${navBtnCls(prevDisabled)}" title="Trang trước">‹</button>
+          ${pageButtons}
+          <button ${nextDisabled ? 'disabled' : `onclick="${onPageFn}(${curPage + 1})"`} class="${navBtnCls(nextDisabled)}" title="Trang sau">›</button>
+        </div>
+      `;
+    }
+
     async function fetchMails(manual = false) {
       if (!state.active || !state.active.jwt) return;
       const icon = document.getElementById('icon-refresh');
@@ -1342,24 +1430,44 @@
       document.getElementById('countdown-badge').textContent = '10s';
 
       try {
-        const data = await apiFetch('/api/mails?limit=50&offset=0', {
+        const limit = state.inboxPageSize;
+        const offset = (state.inboxPage - 1) * limit;
+        const data = await apiFetch(`/api/mails?limit=${limit}&offset=${offset}`, {
           headers: { 'Authorization': `Bearer ${state.active.jwt}` }
         });
         const rawList = data.results || [];
         const parsedList = await Promise.all(rawList.map(parseMailItem));
 
-        if (state.knownMailIds.size > 0) {
+        if (offset === 0) {
+          state.inboxTotal = typeof data.count === 'number' ? data.count : parsedList.length;
+        } else if (typeof data.count === 'number' && data.count > 0) {
+          state.inboxTotal = data.count;
+        } else {
+          const minPossible = offset + parsedList.length + (parsedList.length === limit ? 1 : 0);
+          if (state.inboxTotal < minPossible) state.inboxTotal = minPossible;
+        }
+
+        if (state.inboxPage === 1 && state.knownMailIds.size > 0) {
           const newlyArrived = parsedList.filter(m => !state.knownMailIds.has(m.id));
           if (newlyArrived.length > 0) {
             const first = newlyArrived[0];
             showToast(first.otp ? `Thư mới! Mã OTP: ${first.otp}` : `Có thư mới: ${first.subject}`, 'success');
           }
         }
-        parsedList.forEach(m => state.knownMailIds.add(m.id));
+        if (state.inboxPage === 1) {
+          parsedList.forEach(m => state.knownMailIds.add(m.id));
+        }
 
         state.mails = parsedList;
-        document.getElementById('mail-count-badge').textContent = parsedList.length;
+        document.getElementById('mail-count-badge').textContent = state.inboxTotal;
         renderMailList();
+        renderPaginationBar('inbox-pagination', {
+          page: state.inboxPage,
+          pageSize: state.inboxPageSize,
+          total: state.inboxTotal,
+          onPageFn: 'window.__goInboxPage',
+          hideIfSingle: true
+        });
 
         if (manual) showToast('Đã làm mới hộp thư', 'info');
       } catch (err) {
@@ -1367,6 +1475,15 @@
       } finally {
         icon.classList.remove('animate-spin');
       }
+    }
+
+    function goInboxPage(page) {
+      const totalPages = Math.max(1, Math.ceil(state.inboxTotal / state.inboxPageSize));
+      const target = Math.min(Math.max(1, page), totalPages);
+      if (target === state.inboxPage) return;
+      state.inboxPage = target;
+      document.getElementById('mail-list-container').scrollTop = 0;
+      fetchMails(false);
     }
 
     function renderMailList() {
@@ -1383,8 +1500,7 @@
         container.innerHTML = `
           <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
             <div class="relative mb-4">
-              <div class="absolute inset-0 rounded-full bg-emerald-500/20 pulse-ring"></div>
-              <div class="relative w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <div class="relative w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center ring-4 ring-emerald-500/10">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
@@ -1517,12 +1633,14 @@
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${state.active.jwt}` }
         });
-        state.mails = state.mails.filter(m => m.id !== state.selectedMailId);
         state.selectedMailId = null;
-        document.getElementById('mail-count-badge').textContent = state.mails.length;
+        state.inboxTotal = Math.max(0, state.inboxTotal - 1);
+        if (state.mails.length <= 1 && state.inboxPage > 1) {
+          state.inboxPage--;
+        }
         resetReader();
-        renderMailList();
         showToast('Đã xóa email thành công', 'success');
+        await fetchMails(false);
       } catch (err) {
         showToast('Xóa email thất bại: ' + err.message, 'error');
       }
@@ -1541,11 +1659,31 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // ---------------- Auto Refresh ----------------
+    // ---------------- Auto Refresh & Input Optimization ----------------
+    let searchDebounceHandle = null;
+    function debouncedRenderMailList() {
+      clearTimeout(searchDebounceHandle);
+      searchDebounceHandle = setTimeout(() => renderMailList(), 140);
+    }
+
+    function isUserTypingOrModalOpen() {
+      const modalIds = ['modal-auth', 'modal-account', 'modal-custom', 'modal-token'];
+      if (modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      })) return true;
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA') && !activeEl.readOnly) {
+        return true;
+      }
+      return false;
+    }
+
     function startTimer() {
       if (state.timerHandle) clearInterval(state.timerHandle);
       state.timerHandle = setInterval(() => {
-        if (!state.autoRefresh || document.getElementById('view-inbox').classList.contains('hidden')) return;
+        if (!state.autoRefresh || document.hidden || document.getElementById('view-inbox').classList.contains('hidden')) return;
+        if (isUserTypingOrModalOpen()) return;
         state.countdown--;
         if (state.countdown <= 0) {
           fetchMails(false);
@@ -1733,25 +1871,125 @@
       }
     }
 
-    async function loadAdminData() {
+    async function loadAdminMails() {
       if (!state.adminPassword) return;
       const q = encodeURIComponent(document.getElementById('admin-search').value.trim());
       const headers = { 'x-admin-auth': state.adminPassword };
-      try {
-        const mailQuery = q ? `&keyword=${q}` : '';
-        const [mRes, aRes] = await Promise.all([
-          apiFetch(`/admin/mails?limit=50&offset=0${mailQuery}`, { headers }),
-          apiFetch(`/admin/address?limit=50&offset=0${q ? '&query=' + q : ''}`, { headers })
-        ]);
-        document.getElementById('admin-mail-total').textContent = mRes.count ?? (mRes.results?.length || 0);
-        document.getElementById('admin-addr-total').textContent = aRes.count ?? (aRes.results?.length || 0);
+      const limit = state.adminMailPageSize;
+      const offset = (state.adminMailPage - 1) * limit;
+      const mailQuery = q ? `&keyword=${q}` : '';
+      const mRes = await apiFetch(`/admin/mails?limit=${limit}&offset=${offset}${mailQuery}`, { headers });
+      const results = mRes.results || [];
 
-        state.adminMails = await Promise.all((mRes.results || []).map(parseMailItem));
-        state.adminAddresses = aRes.results || [];
-        renderAdminMails();
-        renderAdminAddresses();
+      if (offset === 0) {
+        state.adminMailTotal = typeof mRes.count === 'number' ? mRes.count : results.length;
+      } else if (typeof mRes.count === 'number' && mRes.count > 0) {
+        state.adminMailTotal = mRes.count;
+      } else {
+        const minPossible = offset + results.length + (results.length === limit ? 1 : 0);
+        if (state.adminMailTotal < minPossible) state.adminMailTotal = minPossible;
+      }
+
+      document.getElementById('admin-mail-total').textContent = state.adminMailTotal;
+      state.adminMails = await Promise.all(results.map(parseMailItem));
+      renderAdminMails();
+      renderPaginationBar('admin-mails-pagination', {
+        page: state.adminMailPage,
+        pageSize: state.adminMailPageSize,
+        total: state.adminMailTotal,
+        onPageFn: 'window.__goAdminMailPage',
+        onSizeFn: 'window.__setAdminMailPageSize',
+        hideIfSingle: false
+      });
+    }
+
+    async function loadAdminAddresses() {
+      if (!state.adminPassword) return;
+      const q = encodeURIComponent(document.getElementById('admin-search').value.trim());
+      const headers = { 'x-admin-auth': state.adminPassword };
+      const limit = state.adminAddrPageSize;
+      const offset = (state.adminAddrPage - 1) * limit;
+      const aRes = await apiFetch(`/admin/address?limit=${limit}&offset=${offset}${q ? '&query=' + q : ''}`, { headers });
+      const results = aRes.results || [];
+
+      if (offset === 0) {
+        state.adminAddrTotal = typeof aRes.count === 'number' ? aRes.count : results.length;
+      } else if (typeof aRes.count === 'number' && aRes.count > 0) {
+        state.adminAddrTotal = aRes.count;
+      } else {
+        const minPossible = offset + results.length + (results.length === limit ? 1 : 0);
+        if (state.adminAddrTotal < minPossible) state.adminAddrTotal = minPossible;
+      }
+
+      document.getElementById('admin-addr-total').textContent = state.adminAddrTotal;
+      state.adminAddresses = results;
+      renderAdminAddresses();
+      renderPaginationBar('admin-addresses-pagination', {
+        page: state.adminAddrPage,
+        pageSize: state.adminAddrPageSize,
+        total: state.adminAddrTotal,
+        onPageFn: 'window.__goAdminAddrPage',
+        onSizeFn: 'window.__setAdminAddrPageSize',
+        hideIfSingle: false
+      });
+    }
+
+    async function loadAdminData(resetPage = false) {
+      if (!state.adminPassword) return;
+      if (resetPage) {
+        state.adminMailPage = 1;
+        state.adminAddrPage = 1;
+      }
+      try {
+        await Promise.all([loadAdminMails(), loadAdminAddresses()]);
       } catch (err) {
         showToast('Lỗi tải dữ liệu quản trị: ' + err.message, 'error');
+      }
+    }
+
+    async function goAdminMailPage(page) {
+      const totalPages = Math.max(1, Math.ceil(state.adminMailTotal / state.adminMailPageSize));
+      const target = Math.min(Math.max(1, page), totalPages);
+      if (target === state.adminMailPage) return;
+      state.adminMailPage = target;
+      document.getElementById('admin-mail-list').scrollTop = 0;
+      try {
+        await loadAdminMails();
+      } catch (err) {
+        showToast('Lỗi chuyển trang email: ' + err.message, 'error');
+      }
+    }
+
+    async function setAdminMailPageSize(size) {
+      state.adminMailPageSize = size;
+      state.adminMailPage = 1;
+      document.getElementById('admin-mail-list').scrollTop = 0;
+      try {
+        await loadAdminMails();
+      } catch (err) {
+        showToast('Lỗi tải danh sách email: ' + err.message, 'error');
+      }
+    }
+
+    async function goAdminAddrPage(page) {
+      const totalPages = Math.max(1, Math.ceil(state.adminAddrTotal / state.adminAddrPageSize));
+      const target = Math.min(Math.max(1, page), totalPages);
+      if (target === state.adminAddrPage) return;
+      state.adminAddrPage = target;
+      try {
+        await loadAdminAddresses();
+      } catch (err) {
+        showToast('Lỗi chuyển trang hòm thư: ' + err.message, 'error');
+      }
+    }
+
+    async function setAdminAddrPageSize(size) {
+      state.adminAddrPageSize = size;
+      state.adminAddrPage = 1;
+      try {
+        await loadAdminAddresses();
+      } catch (err) {
+        showToast('Lỗi tải danh sách hòm thư: ' + err.message, 'error');
       }
     }
 
@@ -1809,10 +2047,14 @@
           headers: { 'x-admin-auth': state.adminPassword }
         });
         state.adminSelectedMailId = null;
+        state.adminMailTotal = Math.max(0, state.adminMailTotal - 1);
+        if (state.adminMails.length <= 1 && state.adminMailPage > 1) {
+          state.adminMailPage--;
+        }
         document.getElementById('admin-reader-box').classList.add('hidden');
         document.getElementById('admin-reader-empty').classList.remove('hidden');
         showToast('Đã xóa email', 'success');
-        loadAdminData();
+        await loadAdminMails();
       } catch (err) {
         showToast('Xóa thất bại: ' + err.message, 'error');
       }
@@ -1843,8 +2085,12 @@
           method: 'DELETE',
           headers: { 'x-admin-auth': state.adminPassword }
         });
+        state.adminAddrTotal = Math.max(0, state.adminAddrTotal - 1);
+        if (state.adminAddresses.length <= 1 && state.adminAddrPage > 1) {
+          state.adminAddrPage--;
+        }
         showToast('Đã xóa hòm thư', 'success');
-        loadAdminData();
+        await loadAdminAddresses();
       } catch (err) {
         showToast('Xóa thất bại: ' + err.message, 'error');
       }
@@ -1872,6 +2118,7 @@
     window.importJwtToken = importJwtToken;
     window.toggleAutoRefresh = toggleAutoRefresh;
     window.renderMailList = renderMailList;
+    window.debouncedRenderMailList = debouncedRenderMailList;
     window.setReaderMode = setReaderMode;
     window.deleteSelectedMail = deleteSelectedMail;
     window.closeReaderMobile = () => document.getElementById('mail-list-panel').scrollIntoView({ behavior: 'smooth' });
@@ -1893,6 +2140,11 @@
     window.__downloadAtt = downloadAttachment;
     window.__selectAdminMail = selectAdminMail;
     window.__deleteAdminAddr = deleteAdminAddress;
+    window.__goInboxPage = goInboxPage;
+    window.__goAdminMailPage = goAdminMailPage;
+    window.__setAdminMailPageSize = setAdminMailPageSize;
+    window.__goAdminAddrPage = goAdminAddrPage;
+    window.__setAdminAddrPageSize = setAdminAddrPageSize;
 
     // ---------------- Boot ----------------
     async function boot() {
