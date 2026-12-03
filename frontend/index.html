@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Temp Mail</title>
+  <title>Temp Mail - Email Ảo Miễn Phí</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M7 10.5A2.5 2.5 0 0 1 9.5 8h13A2.5 2.5 0 0 1 25 10.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 7 21.5v-11Zm2.2.3L16 15.8l6.8-5a.5.5 0 0 0-.3-.8h-13a.5.5 0 0 0-.3.8Z' fill='white'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -328,9 +328,20 @@
               Cài đặt thành viên
             </button>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="refreshAdminNow(true)" id="btn-admin-refresh"
+              class="px-3 py-1.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+              <svg id="icon-admin-refresh" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Làm mới</span>
+              <span id="admin-countdown-badge" class="ml-0.5 text-xs px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-mono">10s</span>
+            </button>
+            <button onclick="toggleAdminAutoRefresh()" id="btn-admin-auto-toggle"
+              class="px-3 py-1.5 rounded-xl text-sm font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 transition-colors flex items-center gap-1.5">
+              <span id="admin-auto-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="admin-auto-label">Tự làm mới: Bật</span>
+            </button>
             <input id="admin-search" type="text" placeholder="Lọc theo email / từ khóa..." spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter') loadAdminData(true)"
-              class="px-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500 w-44 sm:w-60" />
+              class="px-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500 w-44 sm:w-56" />
             <button onclick="loadAdminData(true)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Tìm</button>
             <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium">Đăng xuất</button>
           </div>
@@ -640,6 +651,10 @@
       adminAddrPageSize: 50,
       adminAddrTotal: 0,
       adminUserSettingsRaw: null,
+      adminAutoRefresh: true,
+      adminCountdown: 10,
+      adminKnownMailIds: new Set(),
+      adminLoading: false,
     };
 
     // ---------------- Utilities ----------------
@@ -1714,13 +1729,29 @@
     function startTimer() {
       if (state.timerHandle) clearInterval(state.timerHandle);
       state.timerHandle = setInterval(() => {
-        if (!state.autoRefresh || document.hidden || document.getElementById('view-inbox').classList.contains('hidden')) return;
-        if (isUserTypingOrModalOpen()) return;
-        state.countdown--;
-        if (state.countdown <= 0) {
-          fetchMails(false);
-        } else {
-          document.getElementById('countdown-badge').textContent = `${state.countdown}s`;
+        if (document.hidden || isUserTypingOrModalOpen()) return;
+
+        // Inbox auto-refresh
+        if (!document.getElementById('view-inbox').classList.contains('hidden')) {
+          if (!state.autoRefresh) return;
+          state.countdown--;
+          if (state.countdown <= 0) {
+            fetchMails(false);
+          } else {
+            document.getElementById('countdown-badge').textContent = `${state.countdown}s`;
+          }
+          return;
+        }
+
+        // Admin auto-refresh
+        if (!document.getElementById('view-admin').classList.contains('hidden')) {
+          if (!state.adminPassword || !state.adminAutoRefresh || state.adminSubTab === 'settings' || state.adminLoading) return;
+          state.adminCountdown--;
+          if (state.adminCountdown <= 0) {
+            refreshAdminNow(false);
+          } else {
+            document.getElementById('admin-countdown-badge').textContent = `${state.adminCountdown}s`;
+          }
         }
       }, 1000);
     }
@@ -1735,11 +1766,32 @@
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         label.textContent = 'Tự làm mới: Bật';
         state.countdown = 10;
+        document.getElementById('countdown-badge').textContent = '10s';
       } else {
         btn.className = 'px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 border border-transparent transition-colors flex items-center gap-1.5';
         dot.className = 'w-2 h-2 rounded-full bg-slate-400';
         label.textContent = 'Tự làm mới: Tắt';
         document.getElementById('countdown-badge').textContent = 'Tắt';
+      }
+    }
+
+    function toggleAdminAutoRefresh() {
+      state.adminAutoRefresh = !state.adminAutoRefresh;
+      const btn = document.getElementById('btn-admin-auto-toggle');
+      const dot = document.getElementById('admin-auto-dot');
+      const label = document.getElementById('admin-auto-label');
+      const badge = document.getElementById('admin-countdown-badge');
+      if (state.adminAutoRefresh) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-sm font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 transition-colors flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Tự làm mới: Bật';
+        state.adminCountdown = 10;
+        badge.textContent = '10s';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 border border-transparent transition-colors flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Tự làm mới: Tắt';
+        badge.textContent = 'Tắt';
       }
     }
 
@@ -1806,6 +1858,7 @@
 
     function adminLogout() {
       state.adminPassword = '';
+      state.adminKnownMailIds = new Set();
       sessionStorage.removeItem('tm_vn_admin_pass');
       document.getElementById('admin-pass-input').value = '';
       document.getElementById('admin-dashboard').classList.add('hidden');
@@ -1895,7 +1948,22 @@
       }
 
       document.getElementById('admin-mail-total').textContent = state.adminMailTotal;
-      state.adminMails = await Promise.all(results.map(parseMailItem));
+      const parsedList = await Promise.all(results.map(parseMailItem));
+
+      let hasNewMail = false;
+      if (state.adminMailPage === 1 && !q) {
+        if (state.adminKnownMailIds.size > 0) {
+          const newlyArrived = parsedList.filter(m => !state.adminKnownMailIds.has(m.id));
+          if (newlyArrived.length > 0) {
+            hasNewMail = true;
+            const first = newlyArrived[0];
+            showToast(first.otp ? `Thư mới (${first.address})! OTP: ${first.otp}` : `Thư mới tới ${first.address}: ${first.subject}`, 'success');
+          }
+        }
+        parsedList.forEach(m => state.adminKnownMailIds.add(m.id));
+      }
+
+      state.adminMails = parsedList;
       renderAdminMails();
       renderPaginationBar('admin-mails-pagination', {
         page: state.adminMailPage,
@@ -1905,6 +1973,7 @@
         onSizeFn: 'window.__setAdminMailPageSize',
         hideIfSingle: false
       });
+      return hasNewMail;
     }
 
     async function loadAdminAddresses() {
@@ -1938,17 +2007,45 @@
       });
     }
 
-    async function loadAdminData(resetPage = false) {
-      if (!state.adminPassword) return;
+    function resetAdminCountdownUI() {
+      state.adminCountdown = 10;
+      const badge = document.getElementById('admin-countdown-badge');
+      if (badge) badge.textContent = state.adminAutoRefresh ? '10s' : 'Tắt';
+    }
+
+    async function loadAdminData(resetPage = false, manual = false) {
+      if (!state.adminPassword || state.adminLoading) return;
       if (resetPage) {
         state.adminMailPage = 1;
         state.adminAddrPage = 1;
       }
+      state.adminLoading = true;
+      const icon = document.getElementById('icon-admin-refresh');
+      if (icon) icon.classList.add('animate-spin');
+      resetAdminCountdownUI();
+
       try {
-        await Promise.all([loadAdminMails(), loadAdminAddresses()]);
+        const [hasNewMail] = await Promise.all([loadAdminMails(), loadAdminAddresses()]);
+        if (manual && !hasNewMail) {
+          showToast('Đã làm mới dữ liệu quản trị', 'info');
+        }
       } catch (err) {
-        showToast('Lỗi tải dữ liệu quản trị: ' + err.message, 'error');
+        if (manual) showToast('Lỗi tải dữ liệu quản trị: ' + err.message, 'error');
+      } finally {
+        state.adminLoading = false;
+        if (icon) icon.classList.remove('animate-spin');
       }
+    }
+
+    async function refreshAdminNow(manual = false) {
+      if (!state.adminPassword) return;
+      if (state.adminSubTab === 'settings') {
+        resetAdminCountdownUI();
+        await loadAdminUserSettings();
+        if (manual) showToast('Đã làm mới cài đặt thành viên', 'info');
+        return;
+      }
+      await loadAdminData(false, manual);
     }
 
     async function goAdminMailPage(page) {
@@ -2128,6 +2225,8 @@
     window.adminLogout = adminLogout;
     window.switchAdminSubTab = switchAdminSubTab;
     window.loadAdminData = loadAdminData;
+    window.refreshAdminNow = refreshAdminNow;
+    window.toggleAdminAutoRefresh = toggleAdminAutoRefresh;
     window.saveAdminUserSettings = saveAdminUserSettings;
     window.deleteAdminMail = deleteAdminMail;
     window.__selectMailbox = (addr) => {
