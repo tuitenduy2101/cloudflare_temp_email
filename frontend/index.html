@@ -1,26 +1,1918 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="vi" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <link rel="icon" href="/logo.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Temp Email</title>
-  <meta name="description" content="Temp Email">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#000">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#ffffff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Temp Email">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" href="/logo.png" sizes="any">
-  <link rel="apple-touch-icon" href="/logo.png">
-  <script id="app-config" type="application/json">{}</script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temp Mail - Email Ảo Miễn Phí</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M7 10.5A2.5 2.5 0 0 1 9.5 8h13A2.5 2.5 0 0 1 25 10.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 7 21.5v-11Zm2.2.3L16 15.8l6.8-5a.5.5 0 0 0-.3-.8h-13a.5.5 0 0 0-.3.8Z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim { animation: slideIn 0.22s ease-out forwards; }
+  </style>
 </head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex flex-col">
 
-<body>
-  <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand -->
+      <a href="#" onclick="switchMainTab('inbox'); return false;" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Temp Mail</span>
+          <span class="hidden sm:inline-block ml-1.5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">VN</span>
+        </div>
+      </a>
+
+      <!-- Nav Actions -->
+      <nav class="flex items-center gap-1 sm:gap-2">
+        <button id="nav-inbox" onclick="switchMainTab('inbox')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          Hộp thư
+        </button>
+
+        <button id="nav-admin" onclick="switchMainTab('admin')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span class="hidden md:inline">Quản trị</span>
+        </button>
+
+        <!-- Auth Button (Logged Out) -->
+        <button id="btn-nav-login" onclick="openAuthModal('login')"
+          class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors flex items-center gap-1.5 shadow-sm shadow-emerald-600/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Đăng nhập</span>
+        </button>
+
+        <!-- User Pill (Logged In) -->
+        <button id="btn-nav-user" onclick="openAccountModal()"
+          class="hidden px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-colors items-center gap-1.5 max-w-[160px] sm:max-w-[210px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="nav-user-email" class="truncate"></span>
+        </button>
+
+        <button onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== VIEW: INBOX ==================== -->
+    <div id="view-inbox" class="space-y-6">
+
+      <!-- Hero Email Box -->
+      <section class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5 sm:p-8">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-3xl mx-auto text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 mb-3">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            Nhận email tức thì • Lưu trữ vĩnh viễn • Tự động tách OTP
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
+            Địa chỉ Email tạm thời của bạn
+          </h1>
+
+          <!-- Email Display Input + Copy -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-slate-100/90 dark:bg-slate-950/90 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
+            <div class="flex-1 flex items-center gap-3 px-3 py-2 min-w-0">
+              <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
+              </svg>
+              <input id="current-email-input" type="text" readonly value="Đang khởi tạo..."
+                onclick="copyCurrentEmail()"
+                class="w-full bg-transparent text-base sm:text-lg font-mono font-semibold text-slate-900 dark:text-emerald-300 focus:outline-none cursor-pointer truncate select-all" />
+            </div>
+            <button id="btn-copy-email" onclick="copyCurrentEmail()"
+              class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-600/20 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Sao chép</span>
+            </button>
+          </div>
+
+          <!-- Action Toolbar -->
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button onclick="fetchMails(true)" id="btn-refresh"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+              <svg id="icon-refresh" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Làm mới</span>
+              <span id="countdown-badge" class="ml-0.5 text-xs px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-mono">10s</span>
+            </button>
+
+            <button onclick="openCustomModal()"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              <span>Đổi tên</span>
+            </button>
+
+            <button onclick="createRandomAddress()" id="btn-random"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              <span>Tạo ngẫu nhiên</span>
+            </button>
+
+            <button onclick="openTokenModal()"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+              <span>Mã khôi phục</span>
+            </button>
+
+            <button onclick="toggleAutoRefresh()" id="btn-auto-toggle"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 transition-colors flex items-center gap-1.5">
+              <span id="auto-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="auto-label">Tự làm mới: Bật</span>
+            </button>
+          </div>
+
+          <!-- Cloud Account Mailboxes (Shown when Logged In) -->
+          <div id="cloud-mailboxes-wrapper" class="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 hidden text-left">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                  Hòm thư đã lưu trong tài khoản (<span id="cloud-count">0</span>)
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-sync-local" onclick="syncLocalToCloud()" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 font-semibold transition-colors">
+                  ↑ Lưu <span id="unsynced-count">0</span> hòm thư trên máy
+                </button>
+                <button onclick="loadCloudAddresses(true)" class="text-slate-400 hover:text-emerald-500 transition-colors" title="Tải lại danh sách đã lưu">↻ Làm mới</button>
+              </div>
+            </div>
+            <div id="cloud-mailboxes-list" class="flex flex-wrap items-center gap-1.5 max-h-28 overflow-y-auto custom-scroll py-0.5"></div>
+          </div>
+
+          <!-- Local Saved Mailboxes Strip (Shown when Logged Out) -->
+          <div id="history-wrapper" class="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+              <span class="font-medium">Hòm thư lưu tạm trên máy này (<span id="history-count">0</span>)</span>
+              <button onclick="openAuthModal('login')" class="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+                Đăng nhập để đồng bộ lên đám mây →
+              </button>
+            </div>
+            <div id="history-list" class="flex flex-wrap items-center justify-center gap-1.5 max-h-24 overflow-y-auto custom-scroll py-0.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inbox & Reader Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left: Email List -->
+        <div id="mail-list-panel" class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Hộp thư đến</h2>
+              <span id="mail-count-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">0</span>
+            </div>
+            <div class="relative w-40 sm:w-44">
+              <input id="inbox-search" type="text" placeholder="Tìm thư..." oninput="renderMailList()"
+                class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+
+          <div id="mail-list-container" class="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[600px] min-h-[380px] overflow-y-auto custom-scroll">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Email Reader -->
+        <div id="mail-reader-panel" class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden min-h-[440px] flex flex-col">
+          <div id="reader-empty" class="flex-1 flex flex-col items-center justify-center p-10 text-center text-slate-400 dark:text-slate-500">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/70 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 9v.906a2.25 2.25 0 01-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 001.183 1.981l6.478 3.488m8.839 2.51l-4.66-2.51m0 0l-1.023-.55a2.25 2.25 0 00-2.134 0l-1.022.55m0 0l-4.661 2.51m16.5 1.615a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V8.844a2.25 2.25 0 011.183-1.98l7.5-4.04a2.25 2.25 0 012.134 0l7.5 4.04a2.25 2.25 0 011.183 1.98V19.5z" />
+              </svg>
+            </div>
+            <p class="font-semibold text-slate-600 dark:text-slate-300">Chưa chọn email nào</p>
+            <p class="text-xs mt-1 max-w-xs">Chọn một email ở danh sách bên trái để đọc nội dung chi tiết và lấy mã xác nhận.</p>
+          </div>
+
+          <div id="reader-content" class="hidden flex-col h-full">
+            <!-- Reader Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button onclick="closeReaderMobile()" class="lg:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                  </button>
+                  <h3 id="reader-subject" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white break-words"></h3>
+                </div>
+                <button onclick="deleteSelectedMail()" title="Xóa email này"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors shrink-0 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  Xóa thư
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div class="space-y-0.5 min-w-0">
+                  <p class="truncate"><span class="font-medium text-slate-700 dark:text-slate-300">Từ:</span> <span id="reader-from" class="font-mono"></span></p>
+                  <p class="truncate"><span class="font-medium text-slate-700 dark:text-slate-300">Đến:</span> <span id="reader-to" class="font-mono"></span></p>
+                </div>
+                <span id="reader-date" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]"></span>
+              </div>
+
+              <!-- Auto-detected OTP Banner -->
+              <div id="reader-otp-banner" class="hidden items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-emerald-600 text-white">OTP</span>
+                  <span class="text-xs text-emerald-800 dark:text-emerald-300">Mã xác nhận phát hiện:</span>
+                  <span id="reader-otp-code" class="text-lg font-mono font-extrabold tracking-widest text-emerald-700 dark:text-emerald-300"></span>
+                </div>
+                <button onclick="copyDetectedOtp()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">
+                  Sao chép mã
+                </button>
+              </div>
+
+              <!-- View Mode Tabs + Attachments -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+                  <button id="mode-html" onclick="setReaderMode('html')" class="px-2.5 py-1 rounded-md font-medium transition-colors">HTML</button>
+                  <button id="mode-text" onclick="setReaderMode('text')" class="px-2.5 py-1 rounded-md font-medium transition-colors">Văn bản</button>
+                  <button id="mode-raw" onclick="setReaderMode('raw')" class="px-2.5 py-1 rounded-md font-medium transition-colors">Mã nguồn</button>
+                </div>
+                <div id="reader-attachments" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Reader Body -->
+            <div class="flex-1 p-4 sm:p-5 bg-white dark:bg-slate-900">
+              <iframe id="reader-iframe" sandbox="allow-popups allow-popups-to-escape-sandbox"
+                class="w-full min-h-[360px] rounded-xl bg-white border border-slate-200 dark:border-slate-700"></iframe>
+              <pre id="reader-text" class="hidden whitespace-pre-wrap break-words text-sm text-slate-800 dark:text-slate-200 font-sans leading-relaxed max-h-[520px] overflow-y-auto custom-scroll"></pre>
+              <pre id="reader-raw" class="hidden whitespace-pre-wrap break-all text-xs text-slate-600 dark:text-slate-400 font-mono bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 max-h-[520px] overflow-y-auto custom-scroll"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW: ADMIN ==================== -->
+    <div id="view-admin" class="hidden space-y-5">
+      <!-- Admin Login Box -->
+      <div id="admin-login-box" class="max-w-md mx-auto mt-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Đăng nhập Quản trị (Admin)</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-5">Nhập mật khẩu quản trị Worker để quản lý toàn bộ email và bật đăng ký thành viên.</p>
+        <form onsubmit="adminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Mật khẩu Admin</label>
+            <input id="admin-pass-input" type="password" required placeholder="Nhập mật khẩu..."
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+            Đăng nhập
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div id="admin-dashboard" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="admin-tab-mails" onclick="switchAdminSubTab('mails')" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              Tất cả Email (<span id="admin-mail-total">0</span>)
+            </button>
+            <button id="admin-tab-addresses" onclick="switchAdminSubTab('addresses')" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+              Hòm thư (<span id="admin-addr-total">0</span>)
+            </button>
+            <button id="admin-tab-settings" onclick="switchAdminSubTab('settings')" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+              Cài đặt thành viên
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="admin-search" type="text" placeholder="Lọc theo email / từ khóa..." onkeydown="if(event.key==='Enter') loadAdminData()"
+              class="px-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-emerald-500 w-44 sm:w-60" />
+            <button onclick="loadAdminData()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Tìm</button>
+            <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium">Đăng xuất</button>
+          </div>
+        </div>
+
+        <!-- Admin All Mails -->
+        <div id="admin-mails-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div id="admin-mail-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[600px] overflow-y-auto custom-scroll"></div>
+          </div>
+          <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden min-h-[420px] p-4 sm:p-5">
+            <div id="admin-reader-empty" class="py-20 text-center text-sm text-slate-400">Chọn một email bên trái để xem nội dung.</div>
+            <div id="admin-reader-box" class="hidden space-y-3">
+              <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div class="min-w-0">
+                  <h3 id="admin-reader-subject" class="font-bold text-base text-slate-900 dark:text-white"></h3>
+                  <p class="text-xs text-slate-500 mt-1">Từ: <span id="admin-reader-from" class="font-mono"></span></p>
+                  <p class="text-xs text-slate-500">Đến: <span id="admin-reader-to" class="font-mono text-emerald-600 dark:text-emerald-400"></span></p>
+                </div>
+                <button onclick="deleteAdminMail()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 shrink-0">Xóa vĩnh viễn</button>
+              </div>
+              <div id="admin-otp-bar" class="hidden items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                <span class="text-xs">OTP: <strong id="admin-otp-val" class="font-mono text-base text-emerald-600 dark:text-emerald-400"></strong></span>
+                <button onclick="copyText(document.getElementById('admin-otp-val').textContent, 'Đã sao chép mã OTP')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Sao chép</button>
+              </div>
+              <iframe id="admin-reader-iframe" sandbox="allow-popups allow-popups-to-escape-sandbox" class="w-full min-h-[380px] rounded-xl bg-white border border-slate-200 dark:border-slate-700"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Addresses Table -->
+        <div id="admin-addresses-section" class="hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Địa chỉ Email</th>
+                <th class="px-4 py-3">Ngày tạo</th>
+                <th class="px-4 py-3 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-address-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+
+        <!-- Admin User Registration Settings -->
+        <div id="admin-settings-section" class="hidden max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+          <div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Cấu hình Đăng ký & Lưu hòm thư thành viên</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bật mục đầu tiên để cho phép người dùng tạo tài khoản đăng nhập và lưu đồng bộ các hòm thư trên Cloudflare D1.</p>
+          </div>
+          <div class="space-y-4">
+            <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+              <div>
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Cho phép đăng ký tài khoản mới</p>
+                <p class="text-xs text-slate-500">Bắt buộc bật để dùng chức năng Đăng ký / Đăng nhập.</p>
+              </div>
+              <input id="set-user-enable" type="checkbox" class="w-5 h-5 accent-emerald-600 rounded" />
+            </label>
+
+            <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+              <div>
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Yêu cầu xác minh email khi đăng ký</p>
+                <p class="text-xs text-slate-500">Nên TẮT để đăng ký dùng ngay mà không cần cấu hình gửi mail đi.</p>
+              </div>
+              <input id="set-user-verify" type="checkbox" class="w-5 h-5 accent-emerald-600 rounded" />
+            </label>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <label class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Số hòm thư tối đa lưu được / 1 tài khoản</label>
+              <input id="set-user-max-addr" type="number" min="1" max="1000" value="50"
+                class="w-32 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="saveAdminUserSettings()" id="btn-save-user-settings" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
+              Lưu cấu hình
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p>Temp Mail • Hệ thống email tạm thời riêng tư trên Cloudflare</p>
+      <p>Dữ liệu được lưu trữ an toàn trên D1 Database</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: LOGIN / REGISTER ==================== -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs">
+          <button id="auth-tab-login" onclick="setAuthTab('login')" class="px-4 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">Đăng nhập</button>
+          <button id="auth-tab-register" onclick="setAuthTab('register')" class="px-4 py-1.5 rounded-lg font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Đăng ký</button>
+        </div>
+        <button onclick="closeModal('modal-auth')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+      </div>
+
+      <div>
+        <h3 id="auth-title" class="font-bold text-lg text-slate-900 dark:text-white">Đăng nhập tài khoản</h3>
+        <p id="auth-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Lưu và đồng bộ vĩnh viễn toàn bộ email đã tạo trên mọi thiết bị.</p>
+      </div>
+
+      <form onsubmit="submitAuthForm(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Email đăng nhập</label>
+          <input id="auth-email-input" type="email" required placeholder="vd: duy@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Mật khẩu</label>
+          <input id="auth-pass-input" type="password" required minlength="6" placeholder="Tối thiểu 6 ký tự..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div id="auth-confirm-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nhập lại mật khẩu</label>
+          <input id="auth-pass2-input" type="password" placeholder="Nhập lại mật khẩu..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div id="auth-error-hint" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300"></div>
+
+        <button type="submit" id="btn-auth-submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+          Đăng nhập
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: USER ACCOUNT ==================== -->
+  <div id="modal-account" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900 dark:text-white">Tài khoản của tôi</h3>
+          <p id="account-email-label" class="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('modal-account')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 text-xs shrink-0">
+        <span class="font-semibold text-slate-600 dark:text-slate-300">Danh sách hòm thư đã lưu (<span id="account-addr-count">0</span>)</span>
+        <button onclick="syncLocalToCloud()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 font-semibold">
+          ↑ Đồng bộ hòm thư trên máy
+        </button>
+      </div>
+
+      <div id="account-addr-list" class="flex-1 overflow-y-auto custom-scroll divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+        <button onclick="userLogout()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400">
+          Đăng xuất
+        </button>
+        <button onclick="closeModal('modal-account')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM ADDRESS ==================== -->
+  <div id="modal-custom" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Tạo địa chỉ tùy chỉnh</h3>
+        <button onclick="closeModal('modal-custom')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+      </div>
+      <form onsubmit="submitCustomAddress(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tên email mong muốn</label>
+          <div class="flex items-center rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus-within:border-emerald-500">
+            <input id="custom-name-input" type="text" required pattern="[a-zA-Z0-9._-]+" placeholder="vd: duy2026"
+              class="flex-1 px-3.5 py-2.5 bg-transparent text-sm font-mono focus:outline-none min-w-0" />
+            <span class="text-slate-400 font-mono text-sm px-1">@</span>
+            <select id="custom-domain-select" class="px-2.5 py-2.5 bg-slate-100 dark:bg-slate-800 text-sm font-mono focus:outline-none border-l border-slate-200 dark:border-slate-700">
+            </select>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">Chỉ dùng chữ cái không dấu, số, dấu chấm hoặc gạch ngang.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-custom')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Hủy</button>
+          <button type="submit" id="btn-submit-custom" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Tạo ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: JWT TOKEN / RESTORE ==================== -->
+  <div id="modal-token" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Mã khôi phục hòm thư (JWT)</h3>
+        <button onclick="closeModal('modal-token')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Mã của hòm thư hiện tại (dùng để mở lại trên thiết bị khác)</label>
+        <div class="flex gap-2">
+          <input id="current-jwt-display" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono truncate" />
+          <button onclick="copyText(document.getElementById('current-jwt-display').value, 'Đã sao chép mã khôi phục')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0">Sao chép</button>
+        </div>
+      </div>
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Đăng nhập lại hòm thư cũ bằng mã JWT</label>
+        <div class="flex gap-2">
+          <input id="import-jwt-input" type="text" placeholder="Dán mã JWT (eyJ...) vào đây" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          <button onclick="importJwtToken()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shrink-0">Mở hộp thư</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    const API_BASE = 'https://api.duy21012008.id.vn';
+    const STORAGE_KEY = 'tm_vn_mailboxes_v1';
+    const ACTIVE_KEY = 'tm_vn_active_addr_v1';
+    const USER_TOKEN_KEY = 'tm_vn_user_token_v1';
+    const THEME_KEY = 'tm_vn_theme_v1';
+
+    let PostalMimeClass = null;
+    async function loadPostalMime() {
+      if (PostalMimeClass) return PostalMimeClass;
+      const urls = [
+        'https://esm.sh/postal-mime@2.4.3',
+        'https://cdn.jsdelivr.net/npm/postal-mime@2.4.3/+esm'
+      ];
+      for (const u of urls) {
+        try {
+          const mod = await import(u);
+          PostalMimeClass = mod.default || mod.PostalMime;
+          if (PostalMimeClass) return PostalMimeClass;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    // Pure-JS SHA-256 fallback (so file:// works identically to https://)
+    function sha256Fallback(ascii) {
+      function r(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const m = Math.pow(2, 32), l = 'length';
+      let i, j, res = '', w = [], bl = ascii[l] * 8;
+      let h = sha256Fallback.h = sha256Fallback.h || [];
+      let k = sha256Fallback.k = sha256Fallback.k || [];
+      let pc = k[l], isC = {};
+      for (let c = 2; pc < 64; c++) {
+        if (!isC[c]) {
+          for (i = 0; i < 313; i += c) isC[i] = c;
+          h[pc] = (Math.pow(c, .5) * m) | 0;
+          k[pc++] = (Math.pow(c, 1 / 3) * m) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii[l] % 64 - 56) ascii += '\x00';
+      for (i = 0; i < ascii[l]; i++) {
+        j = ascii.charCodeAt(i);
+        w[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      w[w[l]] = ((bl / m) | 0);
+      w[w[l]] = (bl);
+      let hash = h.slice(0);
+      for (j = 0; j < w[l];) {
+        const ww = w.slice(j, j += 16), oh = hash.slice(0);
+        for (i = 0; i < 64; i++) {
+          const w15 = ww[i - 15], w2 = ww[i - 2];
+          const a = hash[0], e = hash[4];
+          const t1 = hash[7] + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+            + (ww[i] = (i < 16) ? ww[i] : (ww[i - 16] + (r(w15, 7) ^ r(w15, 18) ^ (w15 >>> 3)) + ww[i - 7] + (r(w2, 17) ^ r(w2, 19) ^ (w2 >>> 10))) | 0);
+          const t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(t1 + t2) | 0].concat(hash);
+          hash[4] = (hash[4] + t1) | 0;
+          hash.pop();
+        }
+        for (i = 0; i < 8; i++) hash[i] = (hash[i] + oh[i]) | 0;
+      }
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          res += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return res;
+    }
+
+    async function hashPassword(password) {
+      if (window.crypto && window.crypto.subtle) {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return sha256Fallback(unescape(encodeURIComponent(password)));
+    }
+
+    const state = {
+      domains: ['duy21012008.id.vn'],
+      mailboxes: [], // Local: [{ address, jwt, createdAt }]
+      active: null,  // { address, jwt }
+      mails: [],
+      selectedMailId: null,
+      readerMode: 'html',
+      autoRefresh: true,
+      countdown: 10,
+      timerHandle: null,
+      knownMailIds: new Set(),
+      // User Account (Cloud)
+      authTab: 'login',
+      userToken: localStorage.getItem(USER_TOKEN_KEY) || '',
+      userInfo: null,        // { user_email, user_id, ... }
+      cloudAddresses: [],    // [{ id, name, mail_count, created_at }]
+      // Admin
+      adminPassword: sessionStorage.getItem('tm_vn_admin_pass') || '',
+      adminSubTab: 'mails',
+      adminMails: [],
+      adminSelectedMailId: null,
+      adminAddresses: [],
+      adminUserSettingsRaw: null,
+    };
+
+    // ---------------- Utilities ----------------
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 dark:bg-slate-700 text-white'
+      };
+      el.className = `toast-anim pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg flex items-center gap-2 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    async function copyText(text, label = 'Đã sao chép!') {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label, 'success');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(label, 'success');
+      }
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function decodeJwtPayload(jwt) {
+      try {
+        const part = jwt.split('.')[1];
+        const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(atob(b64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(json);
+      } catch {
+        return null;
+      }
+    }
+
+    function parseUtcDate(str) {
+      if (!str) return new Date();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(str)) {
+        return new Date(str.replace(' ', 'T') + 'Z');
+      }
+      return new Date(str);
+    }
+
+    function formatRelativeTime(str) {
+      const date = parseUtcDate(str);
+      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (diffSec < 45) return 'Vừa xong';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+      return date.toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    }
+
+    function formatFullTime(str) {
+      return parseUtcDate(str).toLocaleString('vi-VN', {
+        hour:'2-digit', minute:'2-digit', second:'2-digit',
+        day:'2-digit', month:'2-digit', year:'numeric'
+      });
+    }
+
+    function randomUsername(len = 9) {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let out = chars[Math.floor(Math.random() * 26)];
+      for (let i = 1; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function stripHtml(html = '') {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ');
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function extractOtp(subject = '', text = '') {
+      const combined = `${subject}\n${text}`;
+      const kwPattern = /(?:mã(?:\s+xác\s+(?:minh|nhận|thực)|(?:\s+otp)?|\s+code)?|otp|verification\s*code|verify\s*code|security\s*code|passcode|pin|code|mật\s*khẩu\s*một\s*lần|xác\s*nhận)[^\d]{0,30}\b(\d{4,8}|\d{3}[-\s]\d{3})\b/i;
+      const m1 = combined.match(kwPattern);
+      if (m1 && m1[1]) {
+        const clean = m1[1].replace(/[-\s]/g, '');
+        if (!/^20[2-3]\d$/.test(clean)) return clean;
+      }
+      const mSub = subject.match(/\b(\d{6})\b/);
+      if (mSub) return mSub[1];
+      const mBody = text.match(/(?:^|[\s:(\[])(\d{6})(?:$|[\s.)\],.!])/);
+      if (mBody) return mBody[1];
+      return null;
+    }
+
+    function fallbackParseRaw(raw = '', fallbackSource = '') {
+      const splitIdx = raw.search(/\r?\n\r?\n/);
+      const headerPart = splitIdx > -1 ? raw.slice(0, splitIdx) : raw;
+      const bodyPart = splitIdx > -1 ? raw.slice(splitIdx).trim() : '';
+      const getHeader = (name) => {
+        const re = new RegExp(`^${name}:\\s*(.+?)(?=\\r?\\n[^\\s]|$)`, 'ims');
+        const m = headerPart.match(re);
+        return m ? m[1].replace(/\r?\n\s+/g, ' ').trim() : '';
+      };
+      const isHtml = /<html|<body|<div|<p|<table/i.test(bodyPart);
+      return {
+        subject: getHeader('Subject') || '(Không có tiêu đề)',
+        from: getHeader('From') || fallbackSource || 'Không rõ người gửi',
+        text: isHtml ? stripHtml(bodyPart) : bodyPart,
+        html: isHtml ? bodyPart : '',
+        attachments: []
+      };
+    }
+
+    async function parseMailItem(item) {
+      let parsed = null;
+      const PM = await loadPostalMime();
+      if (PM && item.raw) {
+        try {
+          const parser = new PM();
+          const res = await parser.parse(item.raw);
+          const fromText = res.from
+            ? (res.from.name ? `${res.from.name} <${res.from.address || ''}>` : (res.from.address || item.source))
+            : item.source;
+          parsed = {
+            subject: res.subject || '(Không có tiêu đề)',
+            from: fromText || item.source || 'Không rõ',
+            text: res.text || stripHtml(res.html || ''),
+            html: res.html || '',
+            attachments: res.attachments || []
+          };
+        } catch (_) {}
+      }
+      if (!parsed) parsed = fallbackParseRaw(item.raw || '', item.source);
+      const otp = extractOtp(parsed.subject, parsed.text);
+      return {
+        id: item.id,
+        address: item.address,
+        source: item.source,
+        created_at: item.created_at,
+        raw: item.raw || '',
+        subject: parsed.subject,
+        from: parsed.from,
+        text: parsed.text,
+        html: parsed.html,
+        attachments: parsed.attachments,
+        otp
+      };
+    }
+
+    async function apiFetch(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, options);
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch { data = text; }
+      if (!res.ok) {
+        const errMsg = typeof data === 'string' ? data : (data?.message || data?.error || `Lỗi HTTP ${res.status}`);
+        throw new Error(errMsg);
+      }
+      return data;
+    }
+
+    // ---------------- Theme ----------------
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    // ---------------- Local Storage ----------------
+    function loadMailboxes() {
+      try { state.mailboxes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { state.mailboxes = []; }
+      const activeAddr = localStorage.getItem(ACTIVE_KEY);
+      state.active = state.mailboxes.find(m => m.address === activeAddr) || state.mailboxes[0] || null;
+    }
+
+    function saveMailboxes() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.mailboxes));
+      if (state.active) localStorage.setItem(ACTIVE_KEY, state.active.address);
+      renderMailboxLists();
+    }
+
+    function addOrSelectMailbox(address, jwt) {
+      const existing = state.mailboxes.find(m => m.address === address);
+      if (existing) {
+        existing.jwt = jwt;
+        state.active = existing;
+      } else {
+        const entry = { address, jwt, createdAt: Date.now() };
+        state.mailboxes.unshift(entry);
+        if (state.mailboxes.length > 50) state.mailboxes.pop();
+        state.active = entry;
+      }
+      state.mails = [];
+      state.selectedMailId = null;
+      state.knownMailIds = new Set();
+      saveMailboxes();
+      document.getElementById('current-email-input').value = state.active.address;
+      resetReader();
+      renderMailList();
+      fetchMails(false);
+    }
+
+    function removeMailboxFromHistory(address, e) {
+      if (e) e.stopPropagation();
+      state.mailboxes = state.mailboxes.filter(m => m.address !== address);
+      if (state.active && state.active.address === address) {
+        state.active = state.mailboxes[0] || null;
+        if (state.active) addOrSelectMailbox(state.active.address, state.active.jwt);
+        else {
+          saveMailboxes();
+          createRandomAddress();
+        }
+      } else {
+        saveMailboxes();
+      }
+      showToast('Đã gỡ khỏi danh sách máy này', 'info');
+    }
+
+    // ---------------- User Account (Cloud Sync) ----------------
+    function updateAuthUI() {
+      const btnLogin = document.getElementById('btn-nav-login');
+      const btnUser = document.getElementById('btn-nav-user');
+      const navEmail = document.getElementById('nav-user-email');
+
+      if (state.userToken && state.userInfo) {
+        btnLogin.classList.add('hidden');
+        btnUser.classList.remove('hidden');
+        btnUser.classList.add('flex');
+        navEmail.textContent = state.userInfo.user_email || 'Tài khoản';
+        document.getElementById('account-email-label').textContent = state.userInfo.user_email || '';
+      } else {
+        btnLogin.classList.remove('hidden');
+        btnUser.classList.add('hidden');
+        btnUser.classList.remove('flex');
+      }
+      renderMailboxLists();
+    }
+
+    async function loadUserSession() {
+      if (!state.userToken) {
+        state.userInfo = null;
+        state.cloudAddresses = [];
+        updateAuthUI();
+        return;
+      }
+      try {
+        const info = await apiFetch('/user_api/settings', {
+          headers: { 'x-user-token': state.userToken }
+        });
+        if (!info || !info.user_email) throw new Error('Phiên hết hạn');
+        state.userInfo = info;
+        updateAuthUI();
+        await loadCloudAddresses(false);
+      } catch (_) {
+        state.userToken = '';
+        state.userInfo = null;
+        state.cloudAddresses = [];
+        localStorage.removeItem(USER_TOKEN_KEY);
+        updateAuthUI();
+      }
+    }
+
+    async function loadCloudAddresses(showNotice = false) {
+      if (!state.userToken) return;
+      try {
+        const data = await apiFetch('/user_api/bind_address', {
+          headers: { 'x-user-token': state.userToken }
+        });
+        state.cloudAddresses = data.results || [];
+        renderMailboxLists();
+        renderAccountModalList();
+        if (showNotice) showToast('Đã cập nhật danh sách hòm thư đã lưu', 'info');
+      } catch (err) {
+        if (showNotice) showToast('Không tải được danh sách đã lưu: ' + err.message, 'error');
+      }
+    }
+
+    async function bindAddressToCloud(addrJwt, silent = true) {
+      if (!state.userToken || !addrJwt) return false;
+      try {
+        await apiFetch('/user_api/bind_address', {
+          method: 'POST',
+          headers: {
+            'x-user-token': state.userToken,
+            'Authorization': `Bearer ${addrJwt}`
+          }
+        });
+        return true;
+      } catch (err) {
+        if (!silent) showToast('Không lưu được vào tài khoản: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    async function syncLocalToCloud() {
+      if (!state.userToken) return openAuthModal('login');
+      const cloudSet = new Set(state.cloudAddresses.map(a => a.name));
+      const unsynced = state.mailboxes.filter(m => !cloudSet.has(m.address) && m.jwt);
+      if (unsynced.length === 0) {
+        showToast('Tất cả hòm thư trên máy đều đã có trong tài khoản!', 'info');
+        return;
+      }
+      let ok = 0;
+      for (const mb of unsynced) {
+        const success = await bindAddressToCloud(mb.jwt, true);
+        if (success) ok++;
+      }
+      await loadCloudAddresses(false);
+      if (ok > 0) showToast(`Đã lưu ${ok} hòm thư vào tài khoản của bạn!`, 'success');
+      else showToast('Không thể đồng bộ thêm (có thể đã đạt giới hạn hòm thư của tài khoản)', 'error');
+    }
+
+    async function switchToCloudAddress(addrId, addrName) {
+      if (!state.userToken) return;
+      try {
+        const res = await apiFetch(`/user_api/bind_address_jwt/${addrId}`, {
+          headers: { 'x-user-token': state.userToken }
+        });
+        if (!res.jwt) throw new Error('Không lấy được quyền truy cập hộp thư');
+        addOrSelectMailbox(addrName, res.jwt);
+        closeModal('modal-account');
+        showToast(`Đã mở: ${addrName}`, 'success');
+      } catch (err) {
+        showToast('Mở hòm thư thất bại: ' + err.message, 'error');
+      }
+    }
+
+    async function unbindCloudAddress(addrId, addrName, e) {
+      if (e) e.stopPropagation();
+      if (!confirm(`Gỡ hòm thư "${addrName}" khỏi danh sách đã lưu của tài khoản?`)) return;
+      try {
+        let done = false;
+        try {
+          await apiFetch('/user_api/unbind_address', {
+            method: 'POST',
+            headers: { 'x-user-token': state.userToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ address_id: addrId })
+          });
+          done = true;
+        } catch (_) {}
+        if (!done) {
+          await apiFetch(`/user_api/bind_address/${addrId}`, {
+            method: 'DELETE',
+            headers: { 'x-user-token': state.userToken }
+          });
+        }
+        showToast('Đã gỡ hòm thư khỏi tài khoản', 'info');
+        await loadCloudAddresses(false);
+      } catch (err) {
+        showToast('Gỡ thất bại: ' + err.message, 'error');
+      }
+    }
+
+    function renderMailboxLists() {
+      const cloudWrap = document.getElementById('cloud-mailboxes-wrapper');
+      const localWrap = document.getElementById('history-wrapper');
+
+      if (state.userToken && state.userInfo) {
+        // Logged in: show Cloud Saved List
+        localWrap.classList.add('hidden');
+        cloudWrap.classList.remove('hidden');
+
+        document.getElementById('cloud-count').textContent = state.cloudAddresses.length;
+
+        const cloudSet = new Set(state.cloudAddresses.map(a => a.name));
+        const unsyncedCount = state.mailboxes.filter(m => !cloudSet.has(m.address) && m.jwt).length;
+        const syncBtn = document.getElementById('btn-sync-local');
+        if (unsyncedCount > 0) {
+          document.getElementById('unsynced-count').textContent = unsyncedCount;
+          syncBtn.classList.remove('hidden');
+        } else {
+          syncBtn.classList.add('hidden');
+        }
+
+        const list = document.getElementById('cloud-mailboxes-list');
+        if (state.cloudAddresses.length === 0) {
+          list.innerHTML = `<span class="text-xs text-slate-400">Chưa có hòm thư nào được lưu. Tạo email mới hoặc bấm nút lưu hòm thư trên máy.</span>`;
+        } else {
+          list.innerHTML = state.cloudAddresses.map(a => {
+            const isActive = state.active && a.name === state.active.address;
+            const cls = isActive
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-semibold'
+              : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:border-slate-300 dark:hover:border-slate-600';
+            const badge = a.mail_count > 0
+              ? `<span class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">${a.mail_count}</span>`
+              : '';
+            return `
+              <div onclick="window.__switchCloudAddr(${a.id}, '${escapeHtml(a.name)}')"
+                class="cursor-pointer inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg text-xs font-mono border transition-colors ${cls}">
+                <span class="max-w-[180px] truncate">${escapeHtml(a.name)}</span>
+                ${badge}
+                <button onclick="window.__unbindCloudAddr(${a.id}, '${escapeHtml(a.name)}', event)" title="Gỡ khỏi tài khoản"
+                  class="w-4 h-4 rounded hover:bg-rose-500/20 hover:text-rose-500 flex items-center justify-center text-[10px]">✕</button>
+              </div>
+            `;
+          }).join('');
+        }
+      } else {
+        // Logged out: show Local Browser History
+        cloudWrap.classList.add('hidden');
+        document.getElementById('history-count').textContent = state.mailboxes.length;
+        if (state.mailboxes.length === 0) {
+          localWrap.classList.add('hidden');
+          return;
+        }
+        localWrap.classList.remove('hidden');
+        const list = document.getElementById('history-list');
+        list.innerHTML = state.mailboxes.map(mb => {
+          const isActive = state.active && mb.address === state.active.address;
+          const cls = isActive
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-semibold'
+            : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:border-slate-300 dark:hover:border-slate-600';
+          return `
+            <div onclick="window.__selectMailbox('${escapeHtml(mb.address)}')"
+              class="cursor-pointer inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg text-xs font-mono border transition-colors ${cls}">
+              <span class="max-w-[180px] truncate">${escapeHtml(mb.address)}</span>
+              <button onclick="window.__removeMailbox('${escapeHtml(mb.address)}', event)" title="Gỡ khỏi lịch sử"
+                class="w-4 h-4 rounded hover:bg-rose-500/20 hover:text-rose-500 flex items-center justify-center text-[10px]">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAccountModalList() {
+      document.getElementById('account-addr-count').textContent = state.cloudAddresses.length;
+      const box = document.getElementById('account-addr-list');
+      if (state.cloudAddresses.length === 0) {
+        box.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Chưa có hòm thư nào được lưu trong tài khoản.</div>';
+        return;
+      }
+      box.innerHTML = state.cloudAddresses.map(a => {
+        const isCurrent = state.active && state.active.address === a.name;
+        return `
+          <div class="p-3 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <div class="min-w-0 cursor-pointer flex-1" onclick="window.__switchCloudAddr(${a.id}, '${escapeHtml(a.name)}')">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs sm:text-sm font-semibold ${isCurrent ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'} truncate">${escapeHtml(a.name)}</span>
+                ${isCurrent ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-500">Đang mở</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${a.mail_count || 0} thư • Tạo lúc ${formatFullTime(a.created_at)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="window.__switchCloudAddr(${a.id}, '${escapeHtml(a.name)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">Mở</button>
+              <button onclick="window.__unbindCloudAddr(${a.id}, '${escapeHtml(a.name)}', event)" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs">Gỡ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAuthModal(tab = 'login') {
+      setAuthTab(tab);
+      document.getElementById('auth-error-hint').classList.add('hidden');
+      document.getElementById('modal-auth').classList.remove('hidden');
+      document.getElementById('modal-auth').classList.add('flex');
+      document.getElementById('auth-email-input').focus();
+    }
+
+    function setAuthTab(tab) {
+      state.authTab = tab;
+      const tLogin = document.getElementById('auth-tab-login');
+      const tReg = document.getElementById('auth-tab-register');
+      const cWrap = document.getElementById('auth-confirm-wrap');
+      const p2 = document.getElementById('auth-pass2-input');
+      document.getElementById('auth-error-hint').classList.add('hidden');
+
+      if (tab === 'login') {
+        tLogin.className = 'px-4 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
+        tReg.className = 'px-4 py-1.5 rounded-lg font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        document.getElementById('auth-title').textContent = 'Đăng nhập tài khoản';
+        document.getElementById('auth-subtitle').textContent = 'Mở lại toàn bộ các email bạn đã tạo trên mọi thiết bị.';
+        document.getElementById('btn-auth-submit').textContent = 'Đăng nhập';
+        cWrap.classList.add('hidden');
+        p2.required = false;
+      } else {
+        tReg.className = 'px-4 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
+        tLogin.className = 'px-4 py-1.5 rounded-lg font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        document.getElementById('auth-title').textContent = 'Đăng ký tài khoản mới';
+        document.getElementById('auth-subtitle').textContent = 'Tạo tài khoản miễn phí để lưu danh sách hòm thư vĩnh viễn.';
+        document.getElementById('btn-auth-submit').textContent = 'Tạo tài khoản';
+        cWrap.classList.remove('hidden');
+        p2.required = true;
+      }
+    }
+
+    async function submitAuthForm(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      const password = document.getElementById('auth-pass-input').value;
+      const password2 = document.getElementById('auth-pass2-input').value;
+      const hintBox = document.getElementById('auth-error-hint');
+      const btn = document.getElementById('btn-auth-submit');
+
+      hintBox.classList.add('hidden');
+
+      if (state.authTab === 'register' && password !== password2) {
+        showToast('Mật khẩu nhập lại không khớp!', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      const origLabel = btn.textContent;
+      btn.textContent = 'Đang xử lý...';
+
+      try {
+        const hashedPassword = await hashPassword(password);
+        let jwt = '';
+
+        if (state.authTab === 'register') {
+          const regRes = await apiFetch('/user_api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: hashedPassword })
+          });
+          if (regRes && regRes.jwt) {
+            jwt = regRes.jwt;
+          } else {
+            // Auto login right after registering
+            const loginRes = await apiFetch('/user_api/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password: hashedPassword })
+            });
+            jwt = loginRes.jwt;
+          }
+          showToast('Đăng ký tài khoản thành công!', 'success');
+        } else {
+          const loginRes = await apiFetch('/user_api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: hashedPassword })
+          });
+          jwt = loginRes.jwt;
+          showToast('Đăng nhập thành công!', 'success');
+        }
+
+        if (!jwt) throw new Error('Không nhận được token đăng nhập');
+
+        state.userToken = jwt;
+        localStorage.setItem(USER_TOKEN_KEY, jwt);
+        closeModal('modal-auth');
+        document.getElementById('auth-pass-input').value = '';
+        document.getElementById('auth-pass2-input').value = '';
+
+        await loadUserSession();
+        // Auto-bind currently active mailbox if newly registered
+        if (state.active && state.active.jwt && state.cloudAddresses.length === 0) {
+          await bindAddressToCloud(state.active.jwt, true);
+          await loadCloudAddresses(false);
+        }
+      } catch (err) {
+        const msg = err.message || 'Thao tác thất bại';
+        showToast(msg, 'error');
+        if (/not enable|disabled|registration/i.test(msg)) {
+          hintBox.innerHTML = 'Chức năng đăng ký trên hệ thống đang tắt. Hãy vào mục <strong>Quản trị (Admin) → Cài đặt thành viên</strong> và bật <strong>Cho phép đăng ký tài khoản mới</strong> rồi thử lại nhé!';
+          hintBox.classList.remove('hidden');
+        } else if (/verify|code/i.test(msg)) {
+          hintBox.innerHTML = 'Hệ thống đang bật xác minh email. Hãy vào <strong>Quản trị → Cài đặt thành viên</strong> và TẮT mục <em>Yêu cầu xác minh email</em> để đăng ký dùng ngay.';
+          hintBox.classList.remove('hidden');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
+    }
+
+    function openAccountModal() {
+      renderAccountModalList();
+      document.getElementById('modal-account').classList.remove('hidden');
+      document.getElementById('modal-account').classList.add('flex');
+      loadCloudAddresses(false);
+    }
+
+    function userLogout() {
+      state.userToken = '';
+      state.userInfo = null;
+      state.cloudAddresses = [];
+      localStorage.removeItem(USER_TOKEN_KEY);
+      closeModal('modal-account');
+      updateAuthUI();
+      showToast('Đã đăng xuất tài khoản', 'info');
+    }
+
+    // ---------------- Core Mailbox Actions ----------------
+    async function loadSettings() {
+      try {
+        const data = await apiFetch('/open_api/settings');
+        if (Array.isArray(data.domains) && data.domains.length > 0) {
+          state.domains = data.domains;
+        }
+      } catch (err) {
+        showToast('Không tải được cấu hình tên miền: ' + err.message, 'error');
+      }
+      const sel = document.getElementById('custom-domain-select');
+      sel.innerHTML = state.domains.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+    }
+
+    async function createAddress(customName = '', domain = '') {
+      const name = (customName || randomUsername(9)).toLowerCase().trim();
+      const targetDomain = domain || state.domains[0] || 'duy21012008.id.vn';
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.userToken) headers['x-user-token'] = state.userToken;
+
+      const data = await apiFetch('/api/new_address', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name, domain: targetDomain })
+      });
+      const jwt = data.jwt;
+      const payload = decodeJwtPayload(jwt);
+      const address = data.address || payload?.address || `${name}@${targetDomain}`;
+      addOrSelectMailbox(address, jwt);
+
+      // Ensure bound to cloud account if logged in
+      if (state.userToken) {
+        await bindAddressToCloud(jwt, true);
+        await loadCloudAddresses(false);
+      }
+      return address;
+    }
+
+    async function createRandomAddress() {
+      const btn = document.getElementById('btn-random');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      try {
+        const addr = await createAddress();
+        showToast(state.userToken ? `Đã tạo & lưu vào tài khoản: ${addr}` : `Đã tạo hòm thư mới: ${addr}`, 'success');
+      } catch (err) {
+        showToast('Tạo email thất bại: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    async function submitCustomAddress(e) {
+      e.preventDefault();
+      const name = document.getElementById('custom-name-input').value.trim();
+      const domain = document.getElementById('custom-domain-select').value;
+      const btn = document.getElementById('btn-submit-custom');
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo...';
+      try {
+        const addr = await createAddress(name, domain);
+        closeModal('modal-custom');
+        document.getElementById('custom-name-input').value = '';
+        showToast(state.userToken ? `Đã tạo & lưu: ${addr}` : `Đã chuyển sang: ${addr}`, 'success');
+      } catch (err) {
+        showToast('Không thể tạo tên này: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tạo ngay';
+      }
+    }
+
+    async function fetchMails(manual = false) {
+      if (!state.active || !state.active.jwt) return;
+      const icon = document.getElementById('icon-refresh');
+      icon.classList.add('animate-spin');
+      state.countdown = 10;
+      document.getElementById('countdown-badge').textContent = '10s';
+
+      try {
+        const data = await apiFetch('/api/mails?limit=50&offset=0', {
+          headers: { 'Authorization': `Bearer ${state.active.jwt}` }
+        });
+        const rawList = data.results || [];
+        const parsedList = await Promise.all(rawList.map(parseMailItem));
+
+        if (state.knownMailIds.size > 0) {
+          const newlyArrived = parsedList.filter(m => !state.knownMailIds.has(m.id));
+          if (newlyArrived.length > 0) {
+            const first = newlyArrived[0];
+            showToast(first.otp ? `Thư mới! Mã OTP: ${first.otp}` : `Có thư mới: ${first.subject}`, 'success');
+          }
+        }
+        parsedList.forEach(m => state.knownMailIds.add(m.id));
+
+        state.mails = parsedList;
+        document.getElementById('mail-count-badge').textContent = parsedList.length;
+        renderMailList();
+
+        if (manual) showToast('Đã làm mới hộp thư', 'info');
+      } catch (err) {
+        if (manual) showToast('Lỗi tải hộp thư: ' + err.message, 'error');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function renderMailList() {
+      const container = document.getElementById('mail-list-container');
+      const kw = (document.getElementById('inbox-search').value || '').toLowerCase().trim();
+      const filtered = kw
+        ? state.mails.filter(m =>
+            (m.subject || '').toLowerCase().includes(kw) ||
+            (m.from || '').toLowerCase().includes(kw) ||
+            (m.text || '').toLowerCase().includes(kw))
+        : state.mails;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
+            <div class="relative mb-4">
+              <div class="absolute inset-0 rounded-full bg-emerald-500/20 pulse-ring"></div>
+              <div class="relative w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+            </div>
+            <p class="font-semibold text-sm text-slate-700 dark:text-slate-300">${kw ? 'Không tìm thấy thư phù hợp' : 'Đang chờ email đến...'}</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Hộp thư tự động cập nhật mỗi 10 giây.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const selected = m.id === state.selectedMailId;
+        const bg = selected
+          ? 'bg-emerald-50/80 dark:bg-emerald-500/10 border-l-4 border-l-emerald-500'
+          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 border-l-4 border-l-transparent';
+        const otpBadge = m.otp
+          ? `<button onclick="event.stopPropagation(); window.__copyOtp('${escapeHtml(m.otp)}')"
+               class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-bold transition-colors">
+               <span>OTP: ${escapeHtml(m.otp)}</span>
+               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+             </button>`
+          : '';
+        return `
+          <div onclick="window.__selectMail(${m.id})" class="cursor-pointer p-3.5 transition-colors ${bg}">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(m.from)}</span>
+              <span class="text-[11px] text-slate-400 shrink-0">${formatRelativeTime(m.created_at)}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(m.subject)}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml((m.text || '').slice(0, 90))}</p>
+            ${otpBadge}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetReader() {
+      document.getElementById('reader-empty').classList.remove('hidden');
+      document.getElementById('reader-content').classList.add('hidden');
+      document.getElementById('reader-content').classList.remove('flex');
+    }
+
+    function selectMail(id) {
+      const mail = state.mails.find(m => m.id === id);
+      if (!mail) return;
+      state.selectedMailId = id;
+      renderMailList();
+
+      document.getElementById('reader-empty').classList.add('hidden');
+      const rc = document.getElementById('reader-content');
+      rc.classList.remove('hidden');
+      rc.classList.add('flex');
+
+      document.getElementById('reader-subject').textContent = mail.subject;
+      document.getElementById('reader-from').textContent = mail.from;
+      document.getElementById('reader-to').textContent = mail.address;
+      document.getElementById('reader-date').textContent = formatFullTime(mail.created_at);
+
+      const otpBanner = document.getElementById('reader-otp-banner');
+      if (mail.otp) {
+        document.getElementById('reader-otp-code').textContent = mail.otp;
+        otpBanner.classList.remove('hidden');
+        otpBanner.classList.add('flex');
+      } else {
+        otpBanner.classList.add('hidden');
+        otpBanner.classList.remove('flex');
+      }
+
+      const attBox = document.getElementById('reader-attachments');
+      if (mail.attachments && mail.attachments.length > 0) {
+        attBox.innerHTML = mail.attachments.map((att, idx) => `
+          <button onclick="window.__downloadAtt(${mail.id}, ${idx})"
+            class="px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-medium flex items-center gap-1">
+            📎 ${escapeHtml(att.filename || 'tep-dinh-kem')}
+          </button>
+        `).join('');
+      } else {
+        attBox.innerHTML = '';
+      }
+
+      setReaderMode(mail.html ? 'html' : 'text');
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('mail-reader-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setReaderMode(mode) {
+      state.readerMode = mode;
+      const mail = state.mails.find(m => m.id === state.selectedMailId);
+      if (!mail) return;
+
+      ['html', 'text', 'raw'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        }
+      });
+
+      const iframe = document.getElementById('reader-iframe');
+      const preText = document.getElementById('reader-text');
+      const preRaw = document.getElementById('reader-raw');
+
+      iframe.classList.add('hidden');
+      preText.classList.add('hidden');
+      preRaw.classList.add('hidden');
+
+      if (mode === 'html') {
+        iframe.classList.remove('hidden');
+        const safeDoc = mail.html || `<div style="font-family:Inter,sans-serif;font-size:14px;padding:16px;white-space:pre-wrap;color:#1e293b;">${escapeHtml(mail.text)}</div>`;
+        iframe.srcdoc = `<base target="_blank">${safeDoc}`;
+      } else if (mode === 'text') {
+        preText.classList.remove('hidden');
+        preText.textContent = mail.text || '(Nội dung văn bản trống)';
+      } else {
+        preRaw.classList.remove('hidden');
+        preRaw.textContent = mail.raw || '(Không có dữ liệu gốc)';
+      }
+    }
+
+    async function deleteSelectedMail() {
+      if (!state.selectedMailId || !state.active) return;
+      if (!confirm('Bạn có chắc muốn xóa vĩnh viễn email này khỏi hộp thư?')) return;
+      try {
+        await apiFetch(`/api/mails/${state.selectedMailId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${state.active.jwt}` }
+        });
+        state.mails = state.mails.filter(m => m.id !== state.selectedMailId);
+        state.selectedMailId = null;
+        document.getElementById('mail-count-badge').textContent = state.mails.length;
+        resetReader();
+        renderMailList();
+        showToast('Đã xóa email thành công', 'success');
+      } catch (err) {
+        showToast('Xóa email thất bại: ' + err.message, 'error');
+      }
+    }
+
+    function downloadAttachment(mailId, attIndex) {
+      const mail = state.mails.find(m => m.id === mailId);
+      if (!mail || !mail.attachments[attIndex]) return;
+      const att = mail.attachments[attIndex];
+      const blob = new Blob([att.content], { type: att.mimeType || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = att.filename || 'attachment';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ---------------- Auto Refresh ----------------
+    function startTimer() {
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.timerHandle = setInterval(() => {
+        if (!state.autoRefresh || document.getElementById('view-inbox').classList.contains('hidden')) return;
+        state.countdown--;
+        if (state.countdown <= 0) {
+          fetchMails(false);
+        } else {
+          document.getElementById('countdown-badge').textContent = `${state.countdown}s`;
+        }
+      }, 1000);
+    }
+
+    function toggleAutoRefresh() {
+      state.autoRefresh = !state.autoRefresh;
+      const btn = document.getElementById('btn-auto-toggle');
+      const dot = document.getElementById('auto-dot');
+      const label = document.getElementById('auto-label');
+      if (state.autoRefresh) {
+        btn.className = 'px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 transition-colors flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Tự làm mới: Bật';
+        state.countdown = 10;
+      } else {
+        btn.className = 'px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 border border-transparent transition-colors flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Tự làm mới: Tắt';
+        document.getElementById('countdown-badge').textContent = 'Tắt';
+      }
+    }
+
+    // ---------------- Modals & Token ----------------
+    function openCustomModal() {
+      document.getElementById('modal-custom').classList.remove('hidden');
+      document.getElementById('modal-custom').classList.add('flex');
+      document.getElementById('custom-name-input').focus();
+    }
+    function openTokenModal() {
+      document.getElementById('current-jwt-display').value = state.active?.jwt || '';
+      document.getElementById('import-jwt-input').value = '';
+      document.getElementById('modal-token').classList.remove('hidden');
+      document.getElementById('modal-token').classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    async function importJwtToken() {
+      const jwt = document.getElementById('import-jwt-input').value.trim();
+      if (!jwt) return showToast('Vui lòng dán mã JWT', 'error');
+      try {
+        const info = await apiFetch('/api/settings', {
+          headers: { 'Authorization': `Bearer ${jwt}` }
+        });
+        const payload = decodeJwtPayload(jwt);
+        const addr = info.address || payload?.address;
+        if (!addr) throw new Error('Mã không hợp lệ');
+        addOrSelectMailbox(addr, jwt);
+        if (state.userToken) {
+          await bindAddressToCloud(jwt, true);
+          await loadCloudAddresses(false);
+        }
+        closeModal('modal-token');
+        showToast(`Đã khôi phục hòm thư: ${addr}`, 'success');
+      } catch (err) {
+        showToast('Mã JWT không hợp lệ hoặc đã hết hạn', 'error');
+      }
+    }
+
+    // ---------------- Admin View ----------------
+    function switchMainTab(tab) {
+      const vInbox = document.getElementById('view-inbox');
+      const vAdmin = document.getElementById('view-admin');
+      const nInbox = document.getElementById('nav-inbox');
+      const nAdmin = document.getElementById('nav-admin');
+      const activeCls = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5';
+      const idleCls = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5';
+
+      if (tab === 'admin') {
+        vInbox.classList.add('hidden');
+        vAdmin.classList.remove('hidden');
+        nAdmin.className = activeCls;
+        nInbox.className = idleCls;
+        if (state.adminPassword) {
+          document.getElementById('admin-login-box').classList.add('hidden');
+          document.getElementById('admin-dashboard').classList.remove('hidden');
+          loadAdminData();
+        } else {
+          document.getElementById('admin-login-box').classList.remove('hidden');
+          document.getElementById('admin-dashboard').classList.add('hidden');
+        }
+      } else {
+        vAdmin.classList.add('hidden');
+        vInbox.classList.remove('hidden');
+        nInbox.className = activeCls;
+        nAdmin.className = idleCls;
+      }
+    }
+
+    async function adminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('admin-pass-input').value.trim();
+      if (!pass) return;
+      try {
+        await apiFetch('/admin/mails?limit=1&offset=0', {
+          headers: { 'x-admin-auth': pass }
+        });
+        state.adminPassword = pass;
+        sessionStorage.setItem('tm_vn_admin_pass', pass);
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        showToast('Đăng nhập quản trị thành công', 'success');
+        loadAdminData();
+      } catch (err) {
+        showToast('Mật khẩu quản trị không đúng!', 'error');
+      }
+    }
+
+    function adminLogout() {
+      state.adminPassword = '';
+      sessionStorage.removeItem('tm_vn_admin_pass');
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
+
+    function switchAdminSubTab(tab) {
+      state.adminSubTab = tab;
+      const tabs = ['mails', 'addresses', 'settings'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`admin-tab-${t}`);
+        const sec = document.getElementById(`admin-${t}-section`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.className = 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+      if (tab === 'settings') loadAdminUserSettings();
+      else loadAdminData();
+    }
+
+    async function loadAdminUserSettings() {
+      if (!state.adminPassword) return;
+      try {
+        const data = await apiFetch('/admin/user_settings', {
+          headers: { 'x-admin-auth': state.adminPassword }
+        });
+        state.adminUserSettingsRaw = data || {};
+        document.getElementById('set-user-enable').checked = !!data.enable;
+        document.getElementById('set-user-verify').checked = !!data.enableMailVerify;
+        document.getElementById('set-user-max-addr').value = data.maxAddressCount || 50;
+      } catch (err) {
+        showToast('Không tải được cài đặt thành viên: ' + err.message, 'error');
+      }
+    }
+
+    async function saveAdminUserSettings() {
+      if (!state.adminPassword) return;
+      const btn = document.getElementById('btn-save-user-settings');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      try {
+        const payload = {
+          ...(state.adminUserSettingsRaw || {}),
+          enable: document.getElementById('set-user-enable').checked,
+          enableMailVerify: document.getElementById('set-user-verify').checked,
+          maxAddressCount: Math.max(1, parseInt(document.getElementById('set-user-max-addr').value, 10) || 50)
+        };
+        await apiFetch('/admin/user_settings', {
+          method: 'POST',
+          headers: {
+            'x-admin-auth': state.adminPassword,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        state.adminUserSettingsRaw = payload;
+        showToast('Đã lưu cài đặt thành viên thành công!', 'success');
+      } catch (err) {
+        showToast('Lưu thất bại: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu cấu hình';
+      }
+    }
+
+    async function loadAdminData() {
+      if (!state.adminPassword) return;
+      const q = encodeURIComponent(document.getElementById('admin-search').value.trim());
+      const headers = { 'x-admin-auth': state.adminPassword };
+      try {
+        const mailQuery = q ? `&keyword=${q}` : '';
+        const [mRes, aRes] = await Promise.all([
+          apiFetch(`/admin/mails?limit=50&offset=0${mailQuery}`, { headers }),
+          apiFetch(`/admin/address?limit=50&offset=0${q ? '&query=' + q : ''}`, { headers })
+        ]);
+        document.getElementById('admin-mail-total').textContent = mRes.count ?? (mRes.results?.length || 0);
+        document.getElementById('admin-addr-total').textContent = aRes.count ?? (aRes.results?.length || 0);
+
+        state.adminMails = await Promise.all((mRes.results || []).map(parseMailItem));
+        state.adminAddresses = aRes.results || [];
+        renderAdminMails();
+        renderAdminAddresses();
+      } catch (err) {
+        showToast('Lỗi tải dữ liệu quản trị: ' + err.message, 'error');
+      }
+    }
+
+    function renderAdminMails() {
+      const box = document.getElementById('admin-mail-list');
+      if (state.adminMails.length === 0) {
+        box.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Không có email nào.</div>';
+        return;
+      }
+      box.innerHTML = state.adminMails.map(m => {
+        const sel = m.id === state.adminSelectedMailId ? 'bg-emerald-500/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+        return `
+          <div onclick="window.__selectAdminMail(${m.id})" class="cursor-pointer p-3.5 ${sel}">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span class="font-mono text-emerald-600 dark:text-emerald-400 truncate">${escapeHtml(m.address)}</span>
+              <span class="shrink-0">${formatRelativeTime(m.created_at)}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">${escapeHtml(m.subject)}</p>
+            <p class="text-xs text-slate-500 truncate">${escapeHtml(m.from)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAdminMail(id) {
+      const m = state.adminMails.find(x => x.id === id);
+      if (!m) return;
+      state.adminSelectedMailId = id;
+      renderAdminMails();
+      document.getElementById('admin-reader-empty').classList.add('hidden');
+      document.getElementById('admin-reader-box').classList.remove('hidden');
+      document.getElementById('admin-reader-subject').textContent = m.subject;
+      document.getElementById('admin-reader-from').textContent = m.from;
+      document.getElementById('admin-reader-to').textContent = m.address;
+
+      const otpBar = document.getElementById('admin-otp-bar');
+      if (m.otp) {
+        document.getElementById('admin-otp-val').textContent = m.otp;
+        otpBar.classList.remove('hidden');
+        otpBar.classList.add('flex');
+      } else {
+        otpBar.classList.add('hidden');
+        otpBar.classList.remove('flex');
+      }
+      const iframe = document.getElementById('admin-reader-iframe');
+      iframe.srcdoc = `<base target="_blank">${m.html || `<pre style="font-family:Inter,sans-serif;white-space:pre-wrap;padding:14px;">${escapeHtml(m.text)}</pre>`}`;
+    }
+
+    async function deleteAdminMail() {
+      if (!state.adminSelectedMailId) return;
+      if (!confirm('Xóa vĩnh viễn email này khỏi D1 Database?')) return;
+      try {
+        await apiFetch(`/admin/mails/${state.adminSelectedMailId}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-auth': state.adminPassword }
+        });
+        state.adminSelectedMailId = null;
+        document.getElementById('admin-reader-box').classList.add('hidden');
+        document.getElementById('admin-reader-empty').classList.remove('hidden');
+        showToast('Đã xóa email', 'success');
+        loadAdminData();
+      } catch (err) {
+        showToast('Xóa thất bại: ' + err.message, 'error');
+      }
+    }
+
+    function renderAdminAddresses() {
+      const tbody = document.getElementById('admin-address-tbody');
+      if (state.adminAddresses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Chưa có hòm thư nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.adminAddresses.map(a => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-3 font-mono text-xs text-slate-400">#${a.id}</td>
+          <td class="px-4 py-3 font-mono font-medium text-slate-800 dark:text-slate-200">${escapeHtml(a.name)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${formatFullTime(a.created_at)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="window.__deleteAdminAddr(${a.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-500">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteAdminAddress(id) {
+      if (!confirm('Xóa hòm thư này khỏi hệ thống?')) return;
+      try {
+        await apiFetch(`/admin/delete_address/${id}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-auth': state.adminPassword }
+        });
+        showToast('Đã xóa hòm thư', 'success');
+        loadAdminData();
+      } catch (err) {
+        showToast('Xóa thất bại: ' + err.message, 'error');
+      }
+    }
+
+    // ---------------- Expose Global Handlers ----------------
+    window.switchMainTab = switchMainTab;
+    window.toggleTheme = toggleTheme;
+    window.copyCurrentEmail = () => copyText(state.active?.address, 'Đã sao chép địa chỉ email!');
+    window.copyDetectedOtp = () => copyText(document.getElementById('reader-otp-code').textContent, 'Đã sao chép mã OTP!');
+    window.copyText = copyText;
+    window.fetchMails = fetchMails;
+    window.createRandomAddress = createRandomAddress;
+    window.openCustomModal = openCustomModal;
+    window.openTokenModal = openTokenModal;
+    window.openAuthModal = openAuthModal;
+    window.openAccountModal = openAccountModal;
+    window.setAuthTab = setAuthTab;
+    window.submitAuthForm = submitAuthForm;
+    window.userLogout = userLogout;
+    window.syncLocalToCloud = syncLocalToCloud;
+    window.loadCloudAddresses = loadCloudAddresses;
+    window.closeModal = closeModal;
+    window.submitCustomAddress = submitCustomAddress;
+    window.importJwtToken = importJwtToken;
+    window.toggleAutoRefresh = toggleAutoRefresh;
+    window.renderMailList = renderMailList;
+    window.setReaderMode = setReaderMode;
+    window.deleteSelectedMail = deleteSelectedMail;
+    window.closeReaderMobile = () => document.getElementById('mail-list-panel').scrollIntoView({ behavior: 'smooth' });
+    window.adminLogin = adminLogin;
+    window.adminLogout = adminLogout;
+    window.switchAdminSubTab = switchAdminSubTab;
+    window.loadAdminData = loadAdminData;
+    window.saveAdminUserSettings = saveAdminUserSettings;
+    window.deleteAdminMail = deleteAdminMail;
+    window.__selectMailbox = (addr) => {
+      const mb = state.mailboxes.find(m => m.address === addr);
+      if (mb) addOrSelectMailbox(mb.address, mb.jwt);
+    };
+    window.__removeMailbox = removeMailboxFromHistory;
+    window.__switchCloudAddr = switchToCloudAddress;
+    window.__unbindCloudAddr = unbindCloudAddress;
+    window.__selectMail = selectMail;
+    window.__copyOtp = (code) => copyText(code, `Đã sao chép OTP: ${code}`);
+    window.__downloadAtt = downloadAttachment;
+    window.__selectAdminMail = selectAdminMail;
+    window.__deleteAdminAddr = deleteAdminAddress;
+
+    // ---------------- Boot ----------------
+    async function boot() {
+      initTheme();
+      loadMailboxes();
+      await Promise.all([loadSettings(), loadUserSession()]);
+      if (state.active) {
+        document.getElementById('current-email-input').value = state.active.address;
+        renderMailboxLists();
+        fetchMails(false);
+      } else {
+        await createRandomAddress();
+      }
+      startTimer();
+      if (location.pathname === '/admin' || location.hash === '#admin') {
+        switchMainTab('admin');
+      }
+    }
+
+    boot();
+  </script>
 </body>
-
 </html>
